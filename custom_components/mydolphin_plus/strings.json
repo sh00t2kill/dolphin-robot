@@ -277,5 +277,17 @@
     "cycle_time_needs_cleaning": {
       "message": "The robot only accepts a new cycle time while it is cleaning."
     }
+  },
+  "services": {
+    "start_cleaning": {
+      "name": "Start cleaning",
+      "description": "Starts a cleaning cycle in a specific clean mode.",
+      "fields": {
+        "mode": {
+          "name": "Clean mode",
+          "description": "The clean mode to run."
+        }
+      }
+    }
   }
 }
