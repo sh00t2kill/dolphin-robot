@@ -30,6 +30,7 @@ PLATFORMS = [
     Platform.VACUUM,
     Platform.NUMBER,
     Platform.REMOTE,
+    Platform.BUTTON,
 ]
 
 ATTR_IS_ON = "is_on"
@@ -351,6 +352,7 @@ DATA_KEY_ROBOT_TYPE = "Robot Type"
 DATA_KEY_CYCLE_COUNT = "Cycle Count"
 DATA_KEY_ROBOT_ERROR = "Robot Error"
 DATA_KEY_PWS_ERROR = "Power Supply Error"
+DATA_KEY_RESET_FILTER_INDICATOR = "Reset Filter Indicator"
 
 TRANSLATION_KEY_ERROR_INSTRUCTIONS = "state_attributes.instructions.state"
 ERROR_CLEAN_CODES = [0, 255]
