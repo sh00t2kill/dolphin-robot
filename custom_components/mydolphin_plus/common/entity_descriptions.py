@@ -47,6 +47,7 @@ from .consts import (
     DATA_KEY_POWER_SUPPLY_CONNECTION,
     DATA_KEY_POWER_SUPPLY_STATUS,
     DATA_KEY_PWS_ERROR,
+    DATA_KEY_REFRESH_TEMPERATURE,
     DATA_KEY_REMOTE,
     DATA_KEY_RESET_FILTER_INDICATOR,
     DATA_KEY_ROBOT_ERROR,
@@ -110,6 +111,13 @@ class MyDolphinPlusSensorEntityDescription(
 
 
 @dataclass(frozen=True, kw_only=True)
+class MyDolphinPlusButtonEntityDescription(
+    ButtonEntityDescription, MyDolphinPlusEntityDescription
+):
+    platform: Platform | None = Platform.BUTTON
+
+
+@dataclass(frozen=True, kw_only=True)
 class MyDolphinPlusSelectEntityDescription(
     SelectEntityDescription, MyDolphinPlusEntityDescription
 ):
@@ -130,13 +138,6 @@ class MyDolphinPlusLightEntityDescription(
     platform: Platform | None = Platform.LIGHT
 
 
-@dataclass(frozen=True, kw_only=True)
-class MyDolphinPlusButtonEntityDescription(
-    ButtonEntityDescription, MyDolphinPlusEntityDescription
-):
-    platform: Platform | None = Platform.BUTTON
-
-
 ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
     MyDolphinPlusVacuumEntityDescription(
         key=slugify(DATA_KEY_VACUUM),
@@ -150,6 +151,13 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         features=RemoteEntityFeature.ACTIVITY,
         activity_list=list(JoystickDirection),
         translation_key=slugify(DATA_KEY_REMOTE),
+    ),
+    MyDolphinPlusButtonEntityDescription(
+        key=slugify(DATA_KEY_REFRESH_TEMPERATURE),
+        name=DATA_KEY_REFRESH_TEMPERATURE,
+        icon="mdi:refresh",
+        supported_robot=RobotFamily.M700,
+        translation_key=slugify(DATA_KEY_REFRESH_TEMPERATURE),
     ),
     MyDolphinPlusLightEntityDescription(
         key=slugify(DATA_KEY_LED),
@@ -309,7 +317,9 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
 
 
 def get_entity_descriptions(
-    platform: Platform, robot_family: RobotFamily | None
+    platform: Platform,
+    robot_family: RobotFamily | None,
+    family_missing: bool = False,
 ) -> list[MyDolphinPlusEntityDescription]:
     result = [
         entity_description
@@ -318,6 +328,7 @@ def get_entity_descriptions(
         and (
             entity_description.supported_robot == RobotFamily.ALL
             or entity_description.supported_robot == robot_family
+            or (family_missing and entity_description.supported_robot == RobotFamily.M700)
         )
     ]
 

@@ -24,7 +24,7 @@ from homeassistant.const import (
     SERVICE_TURN_ON,
 )
 from homeassistant.core import Event, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -68,6 +68,7 @@ from ..common.consts import (
     DATA_KEY_POWER_SUPPLY_CONNECTION,
     DATA_KEY_POWER_SUPPLY_STATUS,
     DATA_KEY_PWS_ERROR,
+    DATA_KEY_REFRESH_TEMPERATURE,
     DATA_KEY_REMOTE,
     DATA_KEY_RESET_FILTER_INDICATOR,
     DATA_KEY_ROBOT_ERROR,
@@ -122,6 +123,7 @@ from ..common.consts import (
     SIGNAL_AWS_CLIENT_STATUS,
     UPDATE_API_INTERVAL,
     UPDATE_WS_INTERVAL,
+    WS_TEMPERATURE_LAST_UPDATE,
 )
 from ..common.joystick_direction import JoystickDirection
 from ..models.system_details import SystemDetails
@@ -236,6 +238,13 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
 
     async def terminate(self):
         await self._aws_client.terminate()
+
+    async def async_request_temperature(self) -> None:
+        """Request a new reading; MQTT will update the sensor when it arrives."""
+        if self._aws_client.status != ConnectivityStatus.CONNECTED:
+            raise HomeAssistantError("MyDolphin Plus is not connected to the broker")
+
+        self._aws_client.request_temperature()
 
     async def initialize(self):
         self._build_data_mapping()
@@ -531,6 +540,7 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
             slugify(DATA_KEY_LED): self._get_led_data,
             slugify(DATA_KEY_LED_INTENSITY): self._get_led_intensity_data,
             slugify(DATA_KEY_FILTER_STATUS): self._get_filter_status_data,
+            slugify(DATA_KEY_REFRESH_TEMPERATURE): self._get_refresh_temperature_data,
             slugify(
                 DATA_KEY_RESET_FILTER_INDICATOR
             ): self._get_reset_filter_indicator_data,
@@ -604,13 +614,19 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
     def _get_temperature_data(self, _entity_description) -> dict | None:
         dynamic = self.aws_data.get(DATA_SECTION_DYNAMIC, {})
         iot_response = dynamic.get(DYNAMIC_TYPE_IOT_RESPONSE, {})
-        temperature_int = iot_response.get(DYNAMIC_DESCRIPTION_TEMPERATURE, 0)
+        temperature_int = iot_response.get(DYNAMIC_DESCRIPTION_TEMPERATURE)
+
+        if temperature_int is None:
+            return {ATTR_STATE: None}
 
         state_str = str(temperature_int)
         state_str_fixed = f"{state_str[:2]}.{state_str[2:].ljust(2, '0')}"
         state = float(state_str_fixed)
 
         result = {ATTR_STATE: state}
+        reported_at = self.aws_data.get(WS_TEMPERATURE_LAST_UPDATE)
+        if reported_at is not None:
+            result[ATTR_ATTRIBUTES] = {WS_TEMPERATURE_LAST_UPDATE: reported_at}
 
         return result
 
@@ -765,6 +781,16 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
         }
 
         return result
+
+    def _get_refresh_temperature_data(self, _entity_description) -> dict | None:
+        return {
+            ATTR_ACTIONS: {
+                SERVICE_PRESS: self._refresh_temperature,
+            },
+        }
+
+    async def _refresh_temperature(self, _entity_description: EntityDescription):
+        await self.async_request_temperature()
 
     def _get_reset_filter_indicator_data(self, _entity_description) -> dict | None:
         filter_bag_indication = self.aws_data.get(
