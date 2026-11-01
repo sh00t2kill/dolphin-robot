@@ -17,6 +17,7 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import slugify
 
@@ -39,6 +40,8 @@ from .managers.coordinator import MyDolphinPlusCoordinator
 from .models.exceptions import LoginError
 
 _LOGGER = logging.getLogger(__name__)
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 # Units for sensors that older versions created without a suggested unit
 SUGGESTED_TIME_UNITS = {
