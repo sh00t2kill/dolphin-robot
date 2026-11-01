@@ -55,10 +55,10 @@ When the power supply loses its connection to the Maytronics cloud, every entity
 
 ## 🔢 Number Entities (2)
 
-| Entity                              | Type     | Range     | Functionality                                                                                       |
-| ----------------------------------- | -------- | --------- | --------------------------------------------------------------------------------------------------- |
-| [**LED Intensity**](#led-intensity) | `number` | 0-100     | Adjust LED brightness level (0-100%)<br/>• Category: Configuration<br/>• Device Class: Power Factor |
-| [**Cycle Time**](#cycle-time)       | `number` | 1-600 min | Length of the current clean<br/>• Change it while the robot cleans to set a new time                |
+| Entity                              | Type     | Range     | Functionality                                                                        |
+| ----------------------------------- | -------- | --------- | ------------------------------------------------------------------------------------ |
+| [**LED Intensity**](#led-intensity) | `number` | 0-100     | Adjust LED brightness level (0-100%)<br/>• Category: Configuration                   |
+| [**Cycle Time**](#cycle-time)       | `number` | 1-600 min | Length of the current clean<br/>• Change it while the robot cleans to set a new time |
 
 ---
 
@@ -291,7 +291,6 @@ Current LED mode value (e.g., "blinking", "solid", etc.)
 | ------------------- | ----------------------------------- |
 | **Entity ID**       | `number.{robot_name}_led_intensity` |
 | **Platform**        | Number                              |
-| **Device Class**    | Power Factor                        |
 | **Entity Category** | Configuration                       |
 | **Range**           | 0-100                               |
 | **Unit**            | % (percentage)                      |
