@@ -220,7 +220,6 @@ Example:
   "data": {
     "key": "ox-qQsAiHb67Kz3ypxY19uU2_YwVcSjvdbaBVHZJQFY=",
     "b8fa11c50331d2647b8aa7e37935efeb": {
-      "locating": false,
       "aws-token-encrypted-key": "AWS_TOKEN"
     }
   }
@@ -258,7 +257,6 @@ Example:
   "data": {
     "b8fa11c50331d2647b8aa7e37935efeb": {
       "key": "ox-qQsAiHb67Kz3ypxY19uU2_YwVcSjvdbaBVHZJQFY=",
-      "locating": false,
       "aws-token-encrypted-key": "AWS_TOKEN"
     }
   }
@@ -286,6 +284,5 @@ features:
     commands:
       - start_pause
       - stop
-      - locate
       - return_home
 ```
