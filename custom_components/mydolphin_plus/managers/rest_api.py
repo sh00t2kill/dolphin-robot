@@ -41,7 +41,7 @@ from ..common.consts import (
 )
 from ..common.integration_info import IntegrationInfo
 from ..models.config_data import ConfigData
-from ..models.exceptions import LoginError
+from ..models.exceptions import LoginError, TokenRejectedError
 from .config_manager import ConfigManager
 
 _LOGGER = logging.getLogger(__name__)
@@ -87,6 +87,10 @@ async def _cognito_call(
                 _LOGGER.debug(
                     f"Cognito {target} failed, Status: {response.status}, Body: {text}"
                 )
+                if response.status == 400 and "NotAuthorizedException" in text:
+                    raise TokenRejectedError(
+                        f"Cognito {target} rejected the token ({response.status})"
+                    )
                 raise LoginError(f"Cognito {target} returned {response.status}")
             return json.loads(text)
     except LoginError:
@@ -359,11 +363,19 @@ class RestAPI:
                 refresh_token,
                 integration_info=self._integration_info,
             )
-        except LoginError as ex:
+        except TokenRejectedError as ex:
             await self._config_manager.reset_login_details()
             self._set_status(
                 ConnectivityStatus.EXPIRED_TOKEN,
-                f"refresh failed ({ex}) — reauthentication required",
+                f"refresh token rejected ({ex}) — reauthentication required",
+            )
+            return False
+        except LoginError as ex:
+            # Network error, timeout or Cognito 5xx: keep the refresh token and
+            # let the coordinator retry with backoff instead of forcing OTP.
+            self._set_status(
+                ConnectivityStatus.FAILED,
+                f"refresh failed temporarily ({ex}) — will retry",
             )
             return False
 
@@ -612,9 +624,13 @@ class RestAPI:
                     token_age_seconds = datetime.now().timestamp() - last_fetch
 
                     if token_age_seconds >= RECONNECT_BACKOFF_MAX.total_seconds():
-                        await self._config_manager.reset_login_details()
-                        flow = "Old token, cleared for re-auth"
-                        status = ConnectivityStatus.EXPIRED_TOKEN
+                        # Expire only the IdToken so the next attempt refreshes it
+                        # with the stored refresh token. Reauthentication is
+                        # needed only if Cognito then rejects the refresh token.
+                        await self._config_manager.update_tokens(
+                            self._config_manager.id_token, None, 0
+                        )
+                        flow = "Old token, forcing IdToken refresh"
                     else:
                         flow = "Fresh token within window"
                         forced_log_level = logging.DEBUG
