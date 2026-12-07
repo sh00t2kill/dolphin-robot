@@ -22,9 +22,14 @@ from custom_components.mydolphin_plus.managers.config_manager import ConfigManag
 import custom_components.mydolphin_plus.managers.rest_api as rest_api_module
 from custom_components.mydolphin_plus.managers.rest_api import (
     RestAPI,
+    _cognito_call,
     cognito_initiate_auth,
     fetch_aws_credentials,
     fetch_user_profile,
+)
+from custom_components.mydolphin_plus.models.exceptions import (
+    LoginError,
+    TokenRejectedError,
 )
 
 
@@ -249,3 +254,124 @@ async def test_rate_limited_with_expired_cache_sets_failed():
     await api._refresh_aws_credentials()
 
     assert api.status == ConnectivityStatus.FAILED
+
+
+class _TokenConfig:
+    """Tracks whether a refresh failure clears the stored login."""
+
+    def __init__(self):
+        self.id_token = "id-token"
+        self.refresh_token = "refresh-token"
+        self.id_token_expires_at = 0
+        self.entry_id = "entry-id"
+        self.reset_called = False
+
+    async def reset_login_details(self):
+        self.reset_called = True
+        self.id_token = None
+        self.refresh_token = None
+
+    async def update_tokens(self, id_token, refresh_token, expires_at):
+        self.id_token = id_token
+        if refresh_token is not None:
+            self.refresh_token = refresh_token
+        self.id_token_expires_at = expires_at
+
+
+def _api_with_expired_token():
+    cfg = _TokenConfig()
+    api = RestAPI(None, cfg)
+    api._session = object()
+    api.set_local_async_dispatcher_send(lambda *_args: None)
+    return api, cfg
+
+
+@pytest.mark.asyncio
+async def test_not_authorized_refresh_clears_login(monkeypatch):
+    """Only an explicit Cognito rejection wipes the stored refresh token."""
+    api, cfg = _api_with_expired_token()
+
+    async def rejected(*_args, **_kwargs):
+        raise TokenRejectedError("Cognito InitiateAuth rejected the token (400)")
+
+    monkeypatch.setattr(rest_api_module, "cognito_refresh", rejected)
+
+    assert await api._ensure_id_token_valid() is False
+    assert cfg.reset_called is True
+    assert cfg.refresh_token is None
+    assert api.status == ConnectivityStatus.EXPIRED_TOKEN
+
+
+@pytest.mark.asyncio
+async def test_transport_failure_keeps_refresh_token(monkeypatch):
+    """A network or other non-auth refresh failure stays retryable."""
+    api, cfg = _api_with_expired_token()
+
+    async def failed(*_args, **_kwargs):
+        raise LoginError("Cognito InitiateAuth request failed: dns")
+
+    monkeypatch.setattr(rest_api_module, "cognito_refresh", failed)
+
+    assert await api._ensure_id_token_valid() is False
+    assert cfg.reset_called is False
+    assert cfg.refresh_token == "refresh-token"
+    assert api.status == ConnectivityStatus.FAILED
+
+
+class _CognitoBody:
+    def __init__(self, status: int, body: str):
+        self.status = status
+        self._body = body
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb):
+        return False
+
+    async def text(self) -> str:
+        return self._body
+
+
+class _CognitoSession:
+    def __init__(self, status: int, body: str):
+        self._status = status
+        self._body = body
+
+    def post(self, _url, headers=None, data=None):
+        return _CognitoBody(self._status, self._body)
+
+
+class _FailingCognitoSession:
+    def post(self, _url, headers=None, data=None):
+        raise OSError("dns")
+
+
+@pytest.mark.asyncio
+async def test_only_not_authorized_is_token_rejected():
+    """Cognito 400 NotAuthorizedException is the only token rejection."""
+    with pytest.raises(TokenRejectedError):
+        await _cognito_call(
+            _CognitoSession(
+                400,
+                '{"__type":"NotAuthorizedException","message":"Invalid Refresh Token"}',
+            ),
+            "InitiateAuth",
+            {},
+        )
+
+    with pytest.raises(LoginError) as other_cognito_error:
+        await _cognito_call(
+            _CognitoSession(400, '{"__type":"InvalidParameterException"}'),
+            "InitiateAuth",
+            {},
+        )
+    assert not isinstance(other_cognito_error.value, TokenRejectedError)
+
+    with pytest.raises(LoginError) as server_error:
+        await _cognito_call(_CognitoSession(500, "unavailable"), "InitiateAuth", {})
+    assert not isinstance(server_error.value, TokenRejectedError)
+
+    with pytest.raises(LoginError) as transport_error:
+        await _cognito_call(_FailingCognitoSession(), "InitiateAuth", {})
+    assert not isinstance(transport_error.value, TokenRejectedError)
