@@ -15,7 +15,11 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.json import JSONEncoder
 from homeassistant.helpers.storage import Store
 
-from ..common.clean_modes import LEGACY_CYCLE_TIME_KEYS
+from ..common.clean_modes import (
+    CLEAN_MODES_CYCLE_TIME,
+    CleanModes,
+    get_clean_mode_cycle_time_key,
+)
 from ..common.consts import (
     AWS_CREDENTIALS_EXPIRY,
     CONFIGURATION_FILE,
@@ -236,6 +240,21 @@ class ConfigManager:
 
         return entity_name
 
+    def get_clean_cycle_time(self, clean_mode: CleanModes) -> int:
+        key = get_clean_mode_cycle_time_key(clean_mode)
+        value = self._data.get(key)
+
+        if value is None:
+            value = CLEAN_MODES_CYCLE_TIME[CleanModes(clean_mode)]
+
+        return int(value)
+
+    async def update_clean_cycle_time(self, clean_mode: CleanModes, time: int):
+        key = get_clean_mode_cycle_time_key(clean_mode)
+        self._data[key] = int(time)
+
+        await self._save()
+
     async def reset_login_details(self):
         # Reset login-related tokens, but preserve motor_unit_serial
         # so we can re-attach to the same robot after re-authentication
@@ -332,10 +351,6 @@ class ConfigManager:
                 should_save = True
                 self._data[key] = value
 
-        for key in LEGACY_CYCLE_TIME_KEYS:
-            if self._data.pop(key, None) is not None:
-                should_save = True
-
         if should_save:
             _LOGGER.info("updated")
             await self._save()
@@ -350,6 +365,11 @@ class ConfigManager:
             STORAGE_DATA_LAST_AWS_CREDENTIALS_FETCH: 0,
             AWS_CREDENTIALS_EXPIRY: 0,
         }
+
+        for clean_mode in list(CleanModes):
+            data[get_clean_mode_cycle_time_key(clean_mode)] = int(
+                CLEAN_MODES_CYCLE_TIME[CleanModes(clean_mode)]
+            )
 
         return data
 

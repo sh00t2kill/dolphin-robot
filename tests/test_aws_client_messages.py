@@ -23,9 +23,17 @@ def _client(hass):
 
     client = AWSClient.__new__(AWSClient)
     client._loop = hass.loop
-    client._config_manager = SimpleNamespace(motor_unit_serial=SERIAL)
+    stored = {
+        CleanModes.REGULAR: 120,
+        CleanModes.FAST_MODE: 60,
+        CleanModes.PICKUP: 5,
+    }
+    client._config_manager = SimpleNamespace(
+        motor_unit_serial=SERIAL,
+        get_clean_cycle_time=lambda mode: stored[mode],
+    )
     client._topic_data = TopicData(SERIAL)
-    client._data = {"cleaningModes": {"all": 120, "short": 60, "pickup": 5}}
+    client._data = {}
     client._robot_family = None
     client._started_mode = None
     client._started_at = 0.0
@@ -58,7 +66,7 @@ async def _report_robot_state(hass, client, robot_state):
 
 @pytest.mark.asyncio
 async def test_start_sends_mode_cycle_time_once_robot_starts_up(hass):
-    """A start from Home Assistant sends the robot's own time for that mode."""
+    """A start sends the stored duration for the selected mode."""
     client, sent = _client(hass)
 
     client.set_cleaning_mode(CleanModes.FAST_MODE)
@@ -110,3 +118,8 @@ async def test_set_cycle_time_wins_over_start(hass):
         {"cleaningMode": {"mode": "all"}},
         {"cycleInfo": {"cycleTime": 45}},
     ]
+
+    client.set_cleaning_mode(CleanModes.REGULAR)
+    await _report_robot_state(hass, client, "init")
+
+    assert sent[-1] == {"cycleInfo": {"cycleTime": 120}}

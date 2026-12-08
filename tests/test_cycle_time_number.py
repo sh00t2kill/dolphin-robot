@@ -9,6 +9,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.mydolphin_plus import _remove_old_cycle_time_entities
 from custom_components.mydolphin_plus.common.calculated_state import CalculatedState
+from custom_components.mydolphin_plus.common.clean_modes import CleanModes
 from custom_components.mydolphin_plus.common.consts import (
     ATTR_ACTIONS,
     DATA_KEY_CYCLE_TIME,
@@ -62,11 +63,21 @@ def _coordinator(calculated_state, cycle_time=95):
     return coordinator, sent
 
 
-def test_cycle_time_is_the_only_cycle_time_number():
-    """The cycle time presets for each clean mode are gone."""
+def test_cycle_time_modes_are_configurable():
+    """Each clean mode has a stored duration beside the Cycle Time number."""
     descriptions = get_entity_descriptions(Platform.NUMBER, RobotFamily.ALL)
+    keys = [d.key for d in descriptions if "cycle_time" in d.key]
 
-    assert [d.key for d in descriptions if "cycle_time" in d.key] == ["cycle_time"]
+    assert "cycle_time" in keys
+    assert {
+        "cycle_time_all",
+        "cycle_time_short",
+        "cycle_time_floor",
+        "cycle_time_water",
+        "cycle_time_ultra",
+        "cycle_time_stairs",
+        "cycle_time_pickup",
+    } <= set(keys)
 
 
 def test_cycle_time_shows_robot_cycle_time():
@@ -108,8 +119,57 @@ async def test_set_cycle_time_while_idle_fails():
 
 
 @pytest.mark.asyncio
+async def test_mode_duration_is_stored_and_not_sent():
+    """A per-mode number saves the default and does not command the robot."""
+    coordinator, sent = _coordinator(CalculatedState.OFF)
+    saved = {}
+
+    async def update_clean_cycle_time(mode, value):
+        saved[mode] = value
+
+    coordinator._config_manager = SimpleNamespace(
+        get_clean_cycle_time=lambda _mode: 120,
+        update_clean_cycle_time=update_clean_cycle_time,
+    )
+    description = next(
+        d
+        for d in get_entity_descriptions(Platform.NUMBER, RobotFamily.ALL)
+        if d.key == "cycle_time_all"
+    )
+
+    assert coordinator.get_data(description)[ATTR_STATE] == 120
+
+    await coordinator.get_data(description)[ATTR_ACTIONS][SERVICE_SET_VALUE](
+        description, 90
+    )
+
+    assert saved == {CleanModes.REGULAR: 90}
+    assert sent == []
+
+
+@pytest.mark.asyncio
+async def test_manual_cycle_time_does_not_change_mode_default():
+    """Changing Cycle Time sends the new value and leaves the mode duration."""
+    coordinator, sent = _coordinator(CalculatedState.CLEANING)
+    saved = []
+
+    async def update_clean_cycle_time(*args):
+        saved.append(args)
+
+    coordinator._config_manager = SimpleNamespace(
+        update_clean_cycle_time=update_clean_cycle_time
+    )
+    action = coordinator.get_data(_description())[ATTR_ACTIONS][SERVICE_SET_VALUE]
+
+    await action(_description(), 90.0)
+
+    assert sent == [90]
+    assert saved == []
+
+
+@pytest.mark.asyncio
 async def test_old_cycle_time_entities_are_removed(hass):
-    """The old Cycle Time sensor and per-mode numbers go; the rest stay."""
+    """The old Cycle Time sensor goes. The per-mode numbers stay."""
     entry = MockConfigEntry(domain=DOMAIN)
     entry.add_to_hass(hass)
 
@@ -134,8 +194,7 @@ async def test_old_cycle_time_entities_are_removed(hass):
 
     _remove_old_cycle_time_entities(hass, entry)
 
-    for entity_id in [old_sensor, *old_presets]:
-        assert entity_registry.async_get(entity_id) is None
+    assert entity_registry.async_get(old_sensor) is None
 
-    for entity_id in kept:
+    for entity_id in [*old_presets, *kept]:
         assert entity_registry.async_get(entity_id) is not None

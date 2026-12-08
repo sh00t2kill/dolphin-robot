@@ -10,7 +10,7 @@
 - Robot updates no longer lag after a clean mode change. Thanks to [@sebr](https://github.com/sebr) in [#308](https://github.com/sh00t2kill/dolphin-robot/pull/308).
 - Show Cycle Time and Cycle Time Left in hours and minutes. Thanks to [@sebr](https://github.com/sebr) in [#312](https://github.com/sh00t2kill/dolphin-robot/pull/312).
 - Show the robot's model and firmware, with the power supply as its own device, including power-supply connectivity and marking the robot unavailable while the power supply is offline. Thanks to [@sebr](https://github.com/sebr) in [#311](https://github.com/sh00t2kill/dolphin-robot/pull/311).
-- Cycle Time is a number entity that sets the length of the current clean. Thanks to [@sebr](https://github.com/sebr) in [#314](https://github.com/sh00t2kill/dolphin-robot/pull/314).
+- Each clean mode keeps its own duration. Starting a clean copies that duration into the Cycle Time number, which is what init sends. Changing Cycle Time after the start is sent for this cycle and does not change the mode duration.
 - The vacuum lists the clean modes the robot supports and adds Full coverage (`stairs`). Thanks to [@sebr](https://github.com/sebr) in [#315](https://github.com/sh00t2kill/dolphin-robot/pull/315), fixing [#304](https://github.com/sh00t2kill/dolphin-robot/issues/304).
 - Fix hassfest and HACS validation. Thanks to [@sebr](https://github.com/sebr) in [#306](https://github.com/sh00t2kill/dolphin-robot/pull/306).
 - Fix the Filter Status icon, add the Status error translation, and show LED Intensity as a percentage. Thanks to [@sebr](https://github.com/sebr) in [#307](https://github.com/sh00t2kill/dolphin-robot/pull/307).

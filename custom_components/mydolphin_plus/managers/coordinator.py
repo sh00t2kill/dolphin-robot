@@ -33,7 +33,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import slugify
 
 from ..common.calculated_state import CalculatedState
-from ..common.clean_modes import CleanModes
+from ..common.clean_modes import CleanModes, get_clean_mode_cycle_time_key
 from ..common.connectivity_status import ConnectivityStatus
 from ..common.consts import (
     ATTR_ACTIONS,
@@ -555,6 +555,10 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
             slugify(DYNAMIC_DESCRIPTION_TEMPERATURE): self._get_temperature_data,
         }
 
+        for clean_mode in list(CleanModes):
+            key = get_clean_mode_cycle_time_key(CleanModes(clean_mode))
+            data_mapping[key] = self._get_clean_mode_cycle_time_data
+
         self._data_mapping = data_mapping
 
         _LOGGER.debug(f"Data retrieval mapping created, Mapping: {self._data_mapping}")
@@ -1014,6 +1018,24 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
         _LOGGER.debug("Reset filter bag indicator")
 
         self._aws_client.reset_filter_indicator()
+
+    def _get_clean_mode_cycle_time_data(self, entity_description) -> dict | None:
+        clean_mode = CleanModes(entity_description.key.split("_")[-1])
+        state = self.config_manager.get_clean_cycle_time(clean_mode)
+
+        return {
+            ATTR_STATE: state,
+            ATTR_ACTIONS: {
+                SERVICE_SET_VALUE: self._set_clean_mode_cycle_time_data,
+            },
+        }
+
+    async def _set_clean_mode_cycle_time_data(
+        self, entity_description: EntityDescription, cycle_time: int
+    ):
+        clean_mode = CleanModes(entity_description.key.split("_")[-1])
+
+        await self.config_manager.update_clean_cycle_time(clean_mode, cycle_time)
 
     async def _pickup(self, _entity_description: EntityDescription):
         _LOGGER.debug("Pickup vacuum")

@@ -33,6 +33,11 @@ from homeassistant.const import (
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.util import slugify
 
+from .clean_modes import (
+    CleanModes,
+    get_clean_mode_cycle_time_key,
+    get_clean_mode_cycle_time_name,
+)
 from .consts import (
     DATA_KEY_AWS_BROKER,
     DATA_KEY_CLEAN_MODE,
@@ -314,6 +319,25 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         translation_key=slugify(DYNAMIC_DESCRIPTION_TEMPERATURE),
     ),
 ]
+
+for clean_mode in list(CleanModes):
+    mode = CleanModes(clean_mode)
+    name = get_clean_mode_cycle_time_name(mode)
+    key = get_clean_mode_cycle_time_key(mode)
+
+    ENTITY_DESCRIPTIONS.append(
+        MyDolphinPlusNumberEntityDescription(
+            key=key,
+            name=name,
+            native_min_value=1,
+            native_max_value=600,
+            native_step=1,
+            mode=NumberMode.BOX,
+            entity_category=EntityCategory.CONFIG,
+            native_unit_of_measurement=UnitOfTime.MINUTES,
+            translation_key=key,
+        )
+    )
 
 
 def get_entity_descriptions(

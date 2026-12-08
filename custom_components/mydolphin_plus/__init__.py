@@ -7,7 +7,6 @@ https://home-assistant.io/components/mydolphin_plus/
 import logging
 import sys
 
-from homeassistant.components.number import DOMAIN as NUMBER_DOMAIN
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorDeviceClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
@@ -21,7 +20,6 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import slugify
 
-from .common.clean_modes import LEGACY_CYCLE_TIME_KEYS
 from .common.consts import (
     DATA_KEY_CYCLE_TIME,
     DATA_KEY_CYCLE_TIME_LEFT,
@@ -119,11 +117,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 def _remove_old_cycle_time_entities(hass: HomeAssistant, entry: ConfigEntry):
-    """
-    Remove the Cycle Time sensor and the cycle time numbers for each mode.
-
-    The Cycle Time number replaces them.
-    """
+    """Remove the Cycle Time sensor. The Cycle Time number replaces it."""
     entity_registry = er.async_get(hass)
     cycle_time_key = slugify(DATA_KEY_CYCLE_TIME)
 
@@ -131,12 +125,8 @@ def _remove_old_cycle_time_entities(hass: HomeAssistant, entry: ConfigEntry):
         is_old_sensor = (
             entity.domain == SENSOR_DOMAIN and entity.translation_key == cycle_time_key
         )
-        is_old_preset = (
-            entity.domain == NUMBER_DOMAIN
-            and entity.translation_key in LEGACY_CYCLE_TIME_KEYS
-        )
 
-        if is_old_sensor or is_old_preset:
+        if is_old_sensor:
             _LOGGER.info(f"Removing old cycle time entity {entity.entity_id}")
 
             entity_registry.async_remove(entity.entity_id)

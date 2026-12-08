@@ -4,7 +4,7 @@ This document provides a comprehensive list of all entities created by the MyDol
 
 ## Overview
 
-The MyDolphin Plus integration creates **20 entities** (21 for M700 models with the temperature sensor) across 7 different platforms. All entities are automatically discovered and created when you add the integration to Home Assistant.
+The MyDolphin Plus integration creates **27 entities** (28 for M700 models with the temperature sensor) across 7 different platforms. All entities are automatically discovered and created when you add the integration to Home Assistant.
 
 ### Devices
 
@@ -53,12 +53,13 @@ When the power supply loses its connection to the Maytronics cloud, every entity
 
 ---
 
-## 🔢 Number Entities (2)
+## 🔢 Number Entities (9)
 
 | Entity                              | Type     | Range     | Functionality                                                                        |
 | ----------------------------------- | -------- | --------- | ------------------------------------------------------------------------------------ |
 | [**LED Intensity**](#led-intensity) | `number` | 0-100     | Adjust LED brightness level (0-100%)<br/>• Category: Configuration                   |
 | [**Cycle Time**](#cycle-time)       | `number` | 1-600 min | Length of the current clean<br/>• Change it while the robot cleans to set a new time |
+| **Cycle Time per mode**             | `number` | 1-600 min | Stored duration for each clean mode<br/>• Copied into Cycle Time when a clean starts<br/>• Category: Configuration |
 
 ---
 
@@ -121,17 +122,17 @@ When the power supply loses its connection to the Maytronics cloud, every entity
 | **Remote**        | 1      | Manual joystick control                         |
 | **Light**         | 1      | LED control                                     |
 | **Select**        | 1      | LED mode selection                              |
-| **Number**        | 2      | LED intensity and cycle time                    |
+| **Number**        | 9      | LED intensity, cycle time, and one duration per clean mode |
 | **Sensor**        | 12     | Status, diagnostics, cleaning info, errors      |
 | **Binary Sensor** | 2      | AWS and power supply connection status          |
-| **TOTAL**         | **20** | (20 for non-M700, 21 for M700 with temperature) |
+| **TOTAL**         | **27** | (27 for non-M700, 28 for M700 with temperature) |
 
 ---
 
 ## Entity Categories
 
 - **Main Control**: Vacuum, Remote, Cycle Time
-- **Configuration** (EntityCategory.CONFIG): LED, LED Mode, LED Intensity (3 entities)
+- **Configuration** (EntityCategory.CONFIG): LED, LED Mode, LED Intensity, and one Cycle Time number per clean mode (10 entities)
 - **Diagnostic** (EntityCategory.DIAGNOSTIC): Status, RSSI, Network Name, Clean Mode, Power Supply Status, Robot Status, Robot Type, Cycle Count, AWS Broker, Power Supply Connection, Robot Error, PWS Error (12 entities)
 - **Measurement**: Filter Status, Cycle Time Left, Temperature (3 entities)
 
@@ -310,12 +311,13 @@ Adjust the brightness level of the robot's LED:
 | **Range**        | 1-600                            |
 | **Unit**         | Minutes                          |
 
-How long the current clean runs, as the robot reports it. When the robot is idle, this is the time of its last clean, which it also uses for the next one unless told otherwise.
+How long the current clean runs. Starting a clean copies the selected mode's stored duration into this number, and that is what init sends. Changing it afterwards is sent for this cycle and does not change the stored mode duration.
 
 #### Functionality
 
 - **Set Value** (`number.set_value`) - Change how long the current clean runs. The robot only accepts this while it cleans or starts up, so setting it while idle fails with an error.
-- Starting a clean from Home Assistant sets the robot's own time for that clean mode, as reported by the robot. A clean started from the MyDolphin app or a schedule keeps the time it chose.
+- Each clean mode has its own Cycle Time number. Setting that number stores the duration for the next start and does not command the robot.
+- A clean started from the MyDolphin app or a schedule keeps the time it chose.
 
 **Attributes**:
 
@@ -818,12 +820,12 @@ automation:
 | Remote        | 1        | Main          | Manual joystick control           |
 | Light         | 1        | Configuration | LED on/off                        |
 | Select        | 1        | Configuration | LED mode selection                |
-| Number        | 2        | Mixed         | LED intensity and cycle time      |
+| Number        | 9        | Mixed         | LED intensity, cycle time, and one duration per clean mode |
 | Sensor        | 12       | Mixed         | Status, diagnostics, measurements |
 | Binary Sensor | 2        | Diagnostic    | AWS and power supply connection   |
-| **TOTAL**     | **20\*** |               |                                   |
+| **TOTAL**     | **27\*** |               |                                   |
 
-\* 20 entities for standard models, 21 for M700 models (includes temperature sensor)
+\* 27 entities for standard models, 28 for M700 models (includes temperature sensor)
 
 ---
 

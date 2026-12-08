@@ -1,6 +1,8 @@
 from enum import StrEnum
 import logging
 
+from homeassistant.util import slugify
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -28,16 +30,24 @@ CLEAN_MODE_FEATURES = {
     "292": None,  # Tic tac
 }
 
-# Keys of the cycle time presets for each clean mode, which older versions
-# created as entities and kept in storage
-LEGACY_CYCLE_TIME_KEYS = (
-    "cycle_time_all",
-    "cycle_time_short",
-    "cycle_time_floor",
-    "cycle_time_water",
-    "cycle_time_ultra",
-    "cycle_time_pickup",
-)
+# Minutes used until the user stores a duration for that mode
+CLEAN_MODES_CYCLE_TIME = {
+    CleanModes.REGULAR: 120,
+    CleanModes.FAST_MODE: 60,
+    CleanModes.FLOOR_ONLY: 120,
+    CleanModes.WATER_LINE: 120,
+    CleanModes.ULTRA_CLEAN: 120,
+    CleanModes.FULL_COVERAGE: 150,
+    CleanModes.PICKUP: 5,
+}
+
+
+def get_clean_mode_cycle_time_name(clean_mode: CleanModes):
+    return f"Cycle Time {clean_mode}"
+
+
+def get_clean_mode_cycle_time_key(clean_mode: CleanModes):
+    return slugify(get_clean_mode_cycle_time_name(clean_mode))
 
 
 def supported_clean_modes(features: object) -> list[CleanModes] | None:
