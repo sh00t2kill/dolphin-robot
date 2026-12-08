@@ -6,6 +6,7 @@
 - On an old HTTP 401, expire only the IdToken and refresh it with the stored refresh token ([#318](https://github.com/sh00t2kill/dolphin-robot/pull/318) by [@daaknes](https://github.com/daaknes)).
 - Start Home Assistant reauthentication without awaiting `async_start_reauth`. Thanks to [@daaknes](https://github.com/daaknes) in [#318](https://github.com/sh00t2kill/dolphin-robot/pull/318) and [@derekclapham](https://github.com/derekclapham) in [#300](https://github.com/sh00t2kill/dolphin-robot/pull/300).
 - Tests and the temporary-outage note follow [@cnotin](https://github.com/cnotin) in [#298](https://github.com/sh00t2kill/dolphin-robot/pull/298).
+- Redact Cognito tokens and AWS credentials in logs. Thanks to [@sebr](https://github.com/sebr) in [#313](https://github.com/sh00t2kill/dolphin-robot/pull/313).
 
 ## v1.0.26
 
