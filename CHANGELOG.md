@@ -16,6 +16,7 @@
 - Fix the Filter Status icon, add the Status error translation, and show LED Intensity as a percentage. Thanks to [@sebr](https://github.com/sebr) in [#307](https://github.com/sh00t2kill/dolphin-robot/pull/307).
 - Remove the vacuum Locate action. The LED light entity turns the robot light on and off. Thanks to [@sebr](https://github.com/sebr) in [#309](https://github.com/sh00t2kill/dolphin-robot/pull/309).
 - Remove the battery sensor, which always showed 100%. Thanks to [@sebr](https://github.com/sebr) in [#310](https://github.com/sh00t2kill/dolphin-robot/pull/310).
+- Add `mydolphin_plus.start_cleaning` to start a cycle in a chosen clean mode, including Full coverage. Thanks to [@derekclapham](https://github.com/derekclapham) in [#301](https://github.com/sh00t2kill/dolphin-robot/pull/301).
 
 ## v1.0.26
 
