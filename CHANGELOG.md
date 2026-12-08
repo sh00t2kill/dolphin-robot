@@ -13,6 +13,7 @@
 - Cycle Time is a number entity that sets the length of the current clean. Thanks to [@sebr](https://github.com/sebr) in [#314](https://github.com/sh00t2kill/dolphin-robot/pull/314).
 - The vacuum lists the clean modes the robot supports and adds Full coverage (`stairs`). Thanks to [@sebr](https://github.com/sebr) in [#315](https://github.com/sh00t2kill/dolphin-robot/pull/315), fixing [#304](https://github.com/sh00t2kill/dolphin-robot/issues/304).
 - Fix hassfest and HACS validation. Thanks to [@sebr](https://github.com/sebr) in [#306](https://github.com/sh00t2kill/dolphin-robot/pull/306).
+- Fix the Filter Status icon, add the Status error translation, and show LED Intensity as a percentage. Thanks to [@sebr](https://github.com/sebr) in [#307](https://github.com/sh00t2kill/dolphin-robot/pull/307).
 
 ## v1.0.26
 
