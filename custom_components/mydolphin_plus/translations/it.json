@@ -50,26 +50,11 @@
       }
     },
     "number": {
-      "cycle_time_all": {
-        "name": "Tempo di ciclo regolare"
-      },
-      "cycle_time_floor": {
-        "name": "Solo il tempo di ciclo"
-      },
-      "cycle_time_pickup": {
-        "name": "Pickup del tempo di ciclo"
-      },
-      "cycle_time_short": {
-        "name": "Cycle Time Fast Mode"
-      },
-      "cycle_time_ultra": {
-        "name": "Cycle Time Ultra Clean"
-      },
-      "cycle_time_water": {
-        "name": "Cycle Time Water Line"
-      },
       "led_intensity": {
         "name": "Intensit\u00e0 a LED"
+      },
+      "cycle_time": {
+        "name": "Tempo di ciclo"
       }
     },
     "select": {
@@ -288,6 +273,9 @@
   "exceptions": {
     "robot_offline": {
       "message": "Il robot è offline. Verifica che l'alimentatore sia acceso e connesso al Wi-Fi."
+    },
+    "cycle_time_needs_cleaning": {
+      "message": "Il robot accetta un nuovo tempo di ciclo solo durante la pulizia."
     }
   }
 }
