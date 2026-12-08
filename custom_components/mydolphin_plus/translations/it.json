@@ -37,9 +37,6 @@
       "aws_broker": {
         "name": "Broker AWS"
       },
-      "weekly_scheduler": {
-        "name": "Scheduler settimanale"
-      },
       "power_supply_connection": {
         "name": "Connessione dell'alimentatore"
       }
@@ -219,6 +216,7 @@
         "name": "Stato",
         "state": {
           "cleaning": "Pulizia",
+          "error": "Errore",
           "holddelay": "Inattivo (ritardo)",
           "holdweekly": "Idle (settimanale)",
           "init": "Verifica dell'ambiente",

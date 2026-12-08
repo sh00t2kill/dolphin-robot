@@ -22,6 +22,7 @@ from homeassistant.components.vacuum import (
     VacuumEntityFeature,
 )
 from homeassistant.const import (
+    PERCENTAGE,
     SIGNAL_STRENGTH_DECIBELS,
     EntityCategory,
     Platform,
@@ -161,7 +162,7 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         native_min_value=0,
         native_max_value=100,
         entity_category=EntityCategory.CONFIG,
-        device_class=NumberDeviceClass.POWER_FACTOR,
+        native_unit_of_measurement=PERCENTAGE,
         translation_key=slugify(DATA_KEY_LED_INTENSITY),
     ),
     MyDolphinPlusSensorEntityDescription(
