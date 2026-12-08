@@ -18,6 +18,7 @@
 - Remove the battery sensor, which always showed 100%. Thanks to [@sebr](https://github.com/sebr) in [#310](https://github.com/sh00t2kill/dolphin-robot/pull/310).
 - Add `mydolphin_plus.start_cleaning` to start a cycle in a chosen clean mode, including Full coverage. Thanks to [@derekclapham](https://github.com/derekclapham) in [#301](https://github.com/sh00t2kill/dolphin-robot/pull/301).
 - Add a Reset Filter Indicator button that clears the filter bag indication. Thanks to [@briansteven](https://github.com/briansteven) in [#302](https://github.com/sh00t2kill/dolphin-robot/pull/302), for [#160](https://github.com/sh00t2kill/dolphin-robot/issues/160).
+- Add a Refresh Temperature button for M700 cleaners, including an OTP profile with no robot family. Automatic requests are limited to every 10 minutes, and the reported time comes from the power supply measurement. Thanks to [@dlucre](https://github.com/dlucre) in [#305](https://github.com/sh00t2kill/dolphin-robot/pull/305), for [#281](https://github.com/sh00t2kill/dolphin-robot/issues/281).
 
 ## v1.0.26
 
