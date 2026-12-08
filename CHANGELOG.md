@@ -9,6 +9,7 @@
 - Redact Cognito tokens and AWS credentials in logs. Thanks to [@sebr](https://github.com/sebr) in [#313](https://github.com/sh00t2kill/dolphin-robot/pull/313).
 - Robot updates no longer lag after a clean mode change. Thanks to [@sebr](https://github.com/sebr) in [#308](https://github.com/sh00t2kill/dolphin-robot/pull/308).
 - Show Cycle Time and Cycle Time Left in hours and minutes. Thanks to [@sebr](https://github.com/sebr) in [#312](https://github.com/sh00t2kill/dolphin-robot/pull/312).
+- Show the robot's model and firmware, with the power supply as its own device, including power-supply connectivity and marking the robot unavailable while the power supply is offline. Thanks to [@sebr](https://github.com/sebr) in [#311](https://github.com/sh00t2kill/dolphin-robot/pull/311).
 
 ## v1.0.26
 
