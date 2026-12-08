@@ -14,6 +14,7 @@
 - The vacuum lists the clean modes the robot supports and adds Full coverage (`stairs`). Thanks to [@sebr](https://github.com/sebr) in [#315](https://github.com/sh00t2kill/dolphin-robot/pull/315), fixing [#304](https://github.com/sh00t2kill/dolphin-robot/issues/304).
 - Fix hassfest and HACS validation. Thanks to [@sebr](https://github.com/sebr) in [#306](https://github.com/sh00t2kill/dolphin-robot/pull/306).
 - Fix the Filter Status icon, add the Status error translation, and show LED Intensity as a percentage. Thanks to [@sebr](https://github.com/sebr) in [#307](https://github.com/sh00t2kill/dolphin-robot/pull/307).
+- Remove the vacuum Locate action. The LED light entity turns the robot light on and off. Thanks to [@sebr](https://github.com/sebr) in [#309](https://github.com/sh00t2kill/dolphin-robot/pull/309).
 
 ## v1.0.26
 
