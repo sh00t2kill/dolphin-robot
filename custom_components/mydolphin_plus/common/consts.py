@@ -23,7 +23,6 @@ SIGNAL_API_STATUS = f"{DOMAIN}_API_SIGNAL"
 CONFIGURATION_URL = "https://www.maytronics.com/"
 
 PLATFORMS = [
-    Platform.BUTTON,
     Platform.SELECT,
     Platform.LIGHT,
     Platform.BINARY_SENSOR,
