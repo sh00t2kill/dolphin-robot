@@ -8,7 +8,7 @@ import logging
 import sys
 
 from homeassistant.components.number import DOMAIN as NUMBER_DOMAIN
-from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
+from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorDeviceClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_UNIT_OF_MEASUREMENT,
@@ -86,6 +86,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         if is_initialized:
             _remove_old_cycle_time_entities(hass, entry)
+            _remove_battery_entity(hass, entry)
             _set_suggested_time_units(hass, entry)
 
             coordinator = MyDolphinPlusCoordinator(hass, config_manager)
@@ -137,6 +138,17 @@ def _remove_old_cycle_time_entities(hass: HomeAssistant, entry: ConfigEntry):
 
         if is_old_sensor or is_old_preset:
             _LOGGER.info(f"Removing old cycle time entity {entity.entity_id}")
+
+            entity_registry.async_remove(entity.entity_id)
+
+
+def _remove_battery_entity(hass: HomeAssistant, entry: ConfigEntry):
+    """Remove the old battery sensor, which always showed 100%."""
+    entity_registry = er.async_get(hass)
+
+    for entity in er.async_entries_for_config_entry(entity_registry, entry.entry_id):
+        if entity.original_device_class == SensorDeviceClass.BATTERY:
+            _LOGGER.info(f"Removing battery sensor {entity.entity_id}")
 
             entity_registry.async_remove(entity.entity_id)
 

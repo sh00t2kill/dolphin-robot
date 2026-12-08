@@ -4,7 +4,7 @@ This document provides a comprehensive list of all entities created by the MyDol
 
 ## Overview
 
-The MyDolphin Plus integration creates **26 entities** (25 for standard models, 26 for M700 models with temperature sensor) across 7 different platforms. All entities are automatically discovered and created when you add the integration to Home Assistant.
+The MyDolphin Plus integration creates **20 entities** (21 for M700 models with the temperature sensor) across 7 different platforms. All entities are automatically discovered and created when you add the integration to Home Assistant.
 
 ### Devices
 
@@ -96,11 +96,10 @@ When the power supply loses its connection to the Maytronics cloud, every entity
 | [**Robot Error**](#robot-error) | `sensor` | Robot error code (0 = no error)<br/>• Icon changes when error present<br/>• Category: Diagnostic        |
 | [**PWS Error**](#pws-error)     | `sensor` | Power Supply error code (0 = no error)<br/>• Icon changes when error present<br/>• Category: Diagnostic |
 
-### Battery & Environment Sensors
+### Environment Sensors
 
 | Entity                                           | Type     | Unit | Functionality                                                                                                                                |
 | ------------------------------------------------ | -------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Battery**](#battery)                          | `sensor` | %    | Battery level (always 100% for corded robots)<br/>• Device Class: Battery<br/>• State Class: Measurement                                     |
 | [**Temperature**](#temperature-m700-models-only) | `sensor` | °C   | Water temperature (M700 models only)<br/>• Device Class: Temperature<br/>• State Class: Measurement<br/>• Only appears on M700 family robots |
 
 ---
@@ -125,7 +124,7 @@ When the power supply loses its connection to the Maytronics cloud, every entity
 | **Number**        | 2      | LED intensity and cycle time                    |
 | **Sensor**        | 12     | Status, diagnostics, cleaning info, errors      |
 | **Binary Sensor** | 2      | AWS and power supply connection status          |
-| **TOTAL**         | **20** | (19 for non-M700, 20 for M700 with temperature) |
+| **TOTAL**         | **20** | (20 for non-M700, 21 for M700 with temperature) |
 
 ---
 
@@ -134,7 +133,7 @@ When the power supply loses its connection to the Maytronics cloud, every entity
 - **Main Control**: Vacuum, Remote, Cycle Time
 - **Configuration** (EntityCategory.CONFIG): LED, LED Mode, LED Intensity (3 entities)
 - **Diagnostic** (EntityCategory.DIAGNOSTIC): Status, RSSI, Network Name, Clean Mode, Power Supply Status, Robot Status, Robot Type, Cycle Count, AWS Broker, Power Supply Connection, Robot Error, PWS Error (12 entities)
-- **Measurement**: Filter Status, Cycle Time Left, Battery, Temperature (4 entities)
+- **Measurement**: Filter Status, Cycle Time Left, Temperature (3 entities)
 
 ---
 
@@ -525,22 +524,7 @@ Power Supply (PWS) error code. A value of `0` indicates no error.
 
 ---
 
-### Battery & Environment Sensors
-
-#### Battery
-
-| Attribute        | Value                         |
-| ---------------- | ----------------------------- |
-| **Entity ID**    | `sensor.{robot_name}_battery` |
-| **Device Class** | Battery                       |
-| **State Class**  | Measurement                   |
-| **Unit**         | %                             |
-
-Battery level percentage.
-
-**Note**: Pool cleaning robots are corded devices, so this always shows 100%. This entity exists for Home Assistant compatibility.
-
----
+### Environment Sensors
 
 #### Temperature (M700 Models Only)
 
@@ -654,10 +638,9 @@ Entities for primary control and monitoring (no specific category):
 - `sensor.{robot_name}_filter_status`
 - `number.{robot_name}_cycle_time`
 - `sensor.{robot_name}_cycle_time_left`
-- `sensor.{robot_name}_battery`
 - `sensor.{robot_name}_temperature` (M700 only)
 
-**Total**: 6-7 entities
+**Total**: 5-6 entities
 
 **UI Display**: Prominently displayed on the device page
 
@@ -837,10 +820,10 @@ automation:
 | Select        | 1        | Configuration | LED mode selection                |
 | Number        | 2        | Mixed         | LED intensity and cycle time      |
 | Sensor        | 12       | Mixed         | Status, diagnostics, measurements |
-| Binary Sensor | 1        | Diagnostic    | AWS connectivity                  |
-| **TOTAL**     | **19\*** |               |                                   |
+| Binary Sensor | 2        | Diagnostic    | AWS and power supply connection   |
+| **TOTAL**     | **20\*** |               |                                   |
 
-\* 18 entities for standard models, 19 for M700 models (includes temperature sensor)
+\* 20 entities for standard models, 21 for M700 models (includes temperature sensor)
 
 ---
 
