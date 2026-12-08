@@ -12,6 +12,7 @@
 - Show the robot's model and firmware, with the power supply as its own device, including power-supply connectivity and marking the robot unavailable while the power supply is offline. Thanks to [@sebr](https://github.com/sebr) in [#311](https://github.com/sh00t2kill/dolphin-robot/pull/311).
 - Cycle Time is a number entity that sets the length of the current clean. Thanks to [@sebr](https://github.com/sebr) in [#314](https://github.com/sh00t2kill/dolphin-robot/pull/314).
 - The vacuum lists the clean modes the robot supports and adds Full coverage (`stairs`). Thanks to [@sebr](https://github.com/sebr) in [#315](https://github.com/sh00t2kill/dolphin-robot/pull/315), fixing [#304](https://github.com/sh00t2kill/dolphin-robot/issues/304).
+- Fix hassfest and HACS validation. Thanks to [@sebr](https://github.com/sebr) in [#306](https://github.com/sh00t2kill/dolphin-robot/pull/306).
 
 ## v1.0.26
 
