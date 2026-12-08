@@ -76,29 +76,29 @@ The following errors can appear:
 
 ## HA Components
 
-| Entity Name                      | Type          | Description                                                      | Additional information                                                                                                    |
-| -------------------------------- | ------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| {Robot Name} AWS Broker          | Binary Sensor | Indicates whether the component synchronized with cloud or not   |                                                                                                                           |
-| {Robot Name} Weekly Schedule     | Binary Sensor | Indicates whether the weekly scheduler is on or off              |                                                                                                                           |
-| {Robot Name} LED                 | Light         | Turned on or off the led                                         |                                                                                                                           |
-| {Robot Name} LED Intensity       | Number        | Sets the LED intensity values between 0-100                      |                                                                                                                           |
-| {Robot Name} Cycle Time          | Number        | Shows and sets how long the current clean runs, 1 to 600 minutes | Only accepted while the robot cleans                                                                                      |
-| {Robot Name} LED Mode            | Select        | Select led mode                                                  | Blinking, Always on, Disco                                                                                                |
-| {Robot Name} Status              | Sensor        | Presents the calculated status of the device                     |                                                                                                                           |
-| {Robot Name} RSSI                | Sensor        | Presents the WIFI signal strength in DB                          |                                                                                                                           |
-| {Robot Name} Network Name        | Sensor        | Presents the name of the network (WIFI SSID)                     |                                                                                                                           |
-| {Robot Name} Clean Mode          | Sensor        | Presents the current clean mode                                  |                                                                                                                           |
-| {Robot Name} Power Supply Status | Sensor        | Presents the status of the power supply                          |                                                                                                                           |
-| {Robot Name} Robot Status        | Sensor        | Presents the status of the robot                                 |                                                                                                                           |
-| {Robot Name} Robot Model         | Sensor        | Presents the type of the robot                                   |                                                                                                                           |
-| {Robot Name} Cycle Count         | Sensor        | Presents the number of cycles ran                                |                                                                                                                           |
-| {Robot Name} Filter Status       | Sensor        | Presents the status of the filter bag                            |                                                                                                                           |
-| {Robot Name} Reset Filter Indicator | Button     | Resets the filter bag indicator after the filter has been cleaned | Sends `resetFbi` to the robot; Filter Status updates on the next report                                                  |
-| {Robot Name} Temperature         | Sensor        | Last reported pool water temperature for M700 models             | Shows unknown until the robot reports a reading                                                                          |
-| {Robot Name} Refresh Temperature | Button        | Requests a fresh temperature reading from an M700 power supply   | Does not start a cleaning cycle                                                                                           |
-| {Robot Name} Cycle Time Left     | Sensor        | Indicates the time left for the robot to complete the cycle      | Shown in hours and minutes                                                                                                |
-| {Robot Name} Remote              | Remote        | Provides virtual joystick control for manual robot navigation    | Features: Activity (Stop, Forward, Backward, Left, Right), Turn On, Turn Off                                              |
-| {Robot Name}                     | Vacuum        | Provides functionality of vacuum to the robot                    | Features: State, Fan Speed (Cleaning Mode), Return Home (Pickup), Turn On, Turn Off, Send Command (Schedule, Delay Clean) |
+| Entity Name                         | Type          | Description                                                       | Additional information                                                                                                    |
+| ----------------------------------- | ------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| {Robot Name} AWS Broker             | Binary Sensor | Indicates whether the component synchronized with cloud or not    |                                                                                                                           |
+| {Robot Name} Weekly Schedule        | Binary Sensor | Indicates whether the weekly scheduler is on or off               |                                                                                                                           |
+| {Robot Name} LED                    | Light         | Turned on or off the led                                          |                                                                                                                           |
+| {Robot Name} LED Intensity          | Number        | Sets the LED intensity values between 0-100                       |                                                                                                                           |
+| {Robot Name} Cycle Time             | Number        | Shows and sets how long the current clean runs, 1 to 600 minutes  | Only accepted while the robot cleans                                                                                      |
+| {Robot Name} LED Mode               | Select        | Select led mode                                                   | Blinking, Always on, Disco                                                                                                |
+| {Robot Name} Status                 | Sensor        | Presents the calculated status of the device                      |                                                                                                                           |
+| {Robot Name} RSSI                   | Sensor        | Presents the WIFI signal strength in DB                           |                                                                                                                           |
+| {Robot Name} Network Name           | Sensor        | Presents the name of the network (WIFI SSID)                      |                                                                                                                           |
+| {Robot Name} Clean Mode             | Sensor        | Presents the current clean mode                                   |                                                                                                                           |
+| {Robot Name} Power Supply Status    | Sensor        | Presents the status of the power supply                           |                                                                                                                           |
+| {Robot Name} Robot Status           | Sensor        | Presents the status of the robot                                  |                                                                                                                           |
+| {Robot Name} Robot Model            | Sensor        | Presents the type of the robot                                    |                                                                                                                           |
+| {Robot Name} Cycle Count            | Sensor        | Presents the number of cycles ran                                 |                                                                                                                           |
+| {Robot Name} Filter Status          | Sensor        | Presents the status of the filter bag                             |                                                                                                                           |
+| {Robot Name} Reset Filter Indicator | Button        | Resets the filter bag indicator after the filter has been cleaned | Sends `resetFbi` to the robot; Filter Status updates on the next report                                                   |
+| {Robot Name} Temperature            | Sensor        | Last reported pool water temperature for M700 models              | Shows unknown until the robot reports a reading                                                                           |
+| {Robot Name} Refresh Temperature    | Button        | Requests a fresh temperature reading from an M700 power supply    | Does not start a cleaning cycle                                                                                           |
+| {Robot Name} Cycle Time Left        | Sensor        | Indicates the time left for the robot to complete the cycle       | Shown in hours and minutes                                                                                                |
+| {Robot Name} Remote                 | Remote        | Provides virtual joystick control for manual robot navigation     | Features: Activity (Stop, Forward, Backward, Left, Right), Turn On, Turn Off                                              |
+| {Robot Name}                        | Vacuum        | Provides functionality of vacuum to the robot                     | Features: State, Fan Speed (Cleaning Mode), Return Home (Pickup), Turn On, Turn Off, Send Command (Schedule, Delay Clean) |
 
 M700 temperature controls also appear when the OTP profile omits the robot family. On a model that does not support temperature, the sensor remains unknown. Pressing **Refresh Temperature** requests a reading through the power supply without starting a cleaning cycle. The integration also requests a reading automatically at most every 10 minutes. The sensor's `temperature_last_reported` attribute records when the power supply measured the reading; an unchanged value can still have a newer report time, and a resent earlier reading keeps its original time.
 
@@ -131,15 +131,15 @@ The `mydolphin_plus.start_cleaning` service starts a cleaning cycle in a specifi
 
 **Available Modes:**
 
-| Mode     | Description                                          |
-| -------- | ---------------------------------------------------- |
-| `all`    | Regular - cleans floor, water and waterline          |
-| `short`  | Fast mode - shortened cleaning cycle                 |
-| `floor`  | Floor only                                           |
-| `water`  | Water line                                           |
+| Mode     | Description                                               |
+| -------- | --------------------------------------------------------- |
+| `all`    | Regular - cleans floor, water and waterline               |
+| `short`  | Fast mode - shortened cleaning cycle                      |
+| `floor`  | Floor only                                                |
+| `water`  | Water line                                                |
 | `ultra`  | Ultra clean - deep cleaning of floor, water and waterline |
-| `stairs` | Full coverage                                        |
-| `pickup` | Pickup - drives to a collection point                |
+| `stairs` | Full coverage                                             |
+| `pickup` | Pickup - drives to a collection point                     |
 
 **Example:**
 

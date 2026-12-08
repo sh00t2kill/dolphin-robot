@@ -20,11 +20,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .common.base_entity import MyDolphinPlusBaseEntity, async_setup_entities
 from .common.clean_modes import CleanModes
-from .common.consts import (
-    ATTR_ATTRIBUTES,
-    SERVICE_START_CLEANING,
-    SIGNAL_DEVICE_NEW,
-)
+from .common.consts import ATTR_ATTRIBUTES, SERVICE_START_CLEANING, SIGNAL_DEVICE_NEW
 from .common.entity_descriptions import MyDolphinPlusVacuumEntityDescription
 from .managers.coordinator import MyDolphinPlusCoordinator
 

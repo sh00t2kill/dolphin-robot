@@ -3,8 +3,6 @@
 from types import SimpleNamespace
 
 import pytest
-from homeassistant.const import Platform
-from homeassistant.util import slugify
 
 from custom_components.mydolphin_plus.common.consts import (
     ATTR_IS_ON,
@@ -17,6 +15,8 @@ from custom_components.mydolphin_plus.common.robot_family import RobotFamily
 from custom_components.mydolphin_plus.managers.coordinator import (
     MyDolphinPlusCoordinator,
 )
+from homeassistant.const import Platform
+from homeassistant.util import slugify
 
 
 def _description() -> object:

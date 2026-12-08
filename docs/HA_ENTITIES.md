@@ -23,8 +23,8 @@ When the power supply loses its connection to the Maytronics cloud, every entity
 
 ## 🤖 Vacuum Entity (1)
 
-| Entity                                     | Type     | Functionality                                                                                                                                                                                                                                                                                                                                                                |
-| ------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entity                                     | Type     | Functionality                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**{Robot Name}**](#vacuum-entity-details) | `vacuum` | Main vacuum control entity with the following features:<br/>• **Start** - Begin cleaning cycle<br/>• **Pause** - Pause current cleaning<br/>• **Return to Base** - Pickup/dock the robot<br/>• **Set Fan Speed** - Select cleaning mode (the modes the robot supports, plus pickup)<br/>• Shows current state: docked, cleaning, paused, error |
 
 ---
@@ -55,10 +55,10 @@ When the power supply loses its connection to the Maytronics cloud, every entity
 
 ## 🔢 Number Entities (9)
 
-| Entity                              | Type     | Range     | Functionality                                                                        |
-| ----------------------------------- | -------- | --------- | ------------------------------------------------------------------------------------ |
-| [**LED Intensity**](#led-intensity) | `number` | 0-100     | Adjust LED brightness level (0-100%)<br/>• Category: Configuration                   |
-| [**Cycle Time**](#cycle-time)       | `number` | 1-600 min | Length of the current clean<br/>• Change it while the robot cleans to set a new time |
+| Entity                              | Type     | Range     | Functionality                                                                                                      |
+| ----------------------------------- | -------- | --------- | ------------------------------------------------------------------------------------------------------------------ |
+| [**LED Intensity**](#led-intensity) | `number` | 0-100     | Adjust LED brightness level (0-100%)<br/>• Category: Configuration                                                 |
+| [**Cycle Time**](#cycle-time)       | `number` | 1-600 min | Length of the current clean<br/>• Change it while the robot cleans to set a new time                               |
 | **Cycle Time per mode**             | `number` | 1-600 min | Stored duration for each clean mode<br/>• Copied into Cycle Time when a clean starts<br/>• Category: Configuration |
 
 ---
@@ -107,25 +107,25 @@ When the power supply loses its connection to the Maytronics cloud, every entity
 
 ## 🔌 Binary Sensor Entities (2)
 
-| Entity                                     | Type            | Functionality                                                                                                                                                                                          |
-| ------------------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [**AWS Broker**](#aws-broker-connectivity) | `binary_sensor` | AWS IoT MQTT connection status:<br/>• **On** - Connected to AWS IoT<br/>• **Off** - Disconnected<br/>• Shows detailed status in attributes<br/>• Device Class: Connectivity<br/>• Category: Diagnostic |
-| [**Power Supply Connection**](#power-supply-connection) | `binary_sensor` | Whether the power supply is connected to the Maytronics cloud:<br/>• **On** - Online<br/>• **Off** - Offline<br/>• Device Class: Connectivity<br/>• Category: Diagnostic |
+| Entity                                                  | Type            | Functionality                                                                                                                                                                                          |
+| ------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [**AWS Broker**](#aws-broker-connectivity)              | `binary_sensor` | AWS IoT MQTT connection status:<br/>• **On** - Connected to AWS IoT<br/>• **Off** - Disconnected<br/>• Shows detailed status in attributes<br/>• Device Class: Connectivity<br/>• Category: Diagnostic |
+| [**Power Supply Connection**](#power-supply-connection) | `binary_sensor` | Whether the power supply is connected to the Maytronics cloud:<br/>• **On** - Online<br/>• **Off** - Offline<br/>• Device Class: Connectivity<br/>• Category: Diagnostic                               |
 
 ---
 
 ## Summary by Platform
 
-| Platform          | Count  | Purpose                                         |
-| ----------------- | ------ | ----------------------------------------------- |
-| **Vacuum**        | 1      | Main robot control                              |
-| **Remote**        | 1      | Manual joystick control                         |
-| **Light**         | 1      | LED control                                     |
-| **Select**        | 1      | LED mode selection                              |
+| Platform          | Count  | Purpose                                                    |
+| ----------------- | ------ | ---------------------------------------------------------- |
+| **Vacuum**        | 1      | Main robot control                                         |
+| **Remote**        | 1      | Manual joystick control                                    |
+| **Light**         | 1      | LED control                                                |
+| **Select**        | 1      | LED mode selection                                         |
 | **Number**        | 9      | LED intensity, cycle time, and one duration per clean mode |
-| **Sensor**        | 12     | Status, diagnostics, cleaning info, errors      |
-| **Binary Sensor** | 2      | AWS and power supply connection status          |
-| **TOTAL**         | **27** | (27 for non-M700, 28 for M700 with temperature) |
+| **Sensor**        | 12     | Status, diagnostics, cleaning info, errors                 |
+| **Binary Sensor** | 2      | AWS and power supply connection status                     |
+| **TOTAL**         | **27** | (27 for non-M700, 28 for M700 with temperature)            |
 
 ---
 
@@ -814,16 +814,16 @@ automation:
 
 ## Entity Summary Table
 
-| Platform      | Count    | Category      | Purpose                           |
-| ------------- | -------- | ------------- | --------------------------------- |
-| Vacuum        | 1        | Main          | Robot control and status          |
-| Remote        | 1        | Main          | Manual joystick control           |
-| Light         | 1        | Configuration | LED on/off                        |
-| Select        | 1        | Configuration | LED mode selection                |
+| Platform      | Count    | Category      | Purpose                                                    |
+| ------------- | -------- | ------------- | ---------------------------------------------------------- |
+| Vacuum        | 1        | Main          | Robot control and status                                   |
+| Remote        | 1        | Main          | Manual joystick control                                    |
+| Light         | 1        | Configuration | LED on/off                                                 |
+| Select        | 1        | Configuration | LED mode selection                                         |
 | Number        | 9        | Mixed         | LED intensity, cycle time, and one duration per clean mode |
-| Sensor        | 12       | Mixed         | Status, diagnostics, measurements |
-| Binary Sensor | 2        | Diagnostic    | AWS and power supply connection   |
-| **TOTAL**     | **27\*** |               |                                   |
+| Sensor        | 12       | Mixed         | Status, diagnostics, measurements                          |
+| Binary Sensor | 2        | Diagnostic    | AWS and power supply connection                            |
+| **TOTAL**     | **27\*** |               |                                                            |
 
 \* 27 entities for standard models, 28 for M700 models (includes temperature sensor)
 

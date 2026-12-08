@@ -62,6 +62,9 @@
     "button": {
       "refresh_temperature": {
         "name": "Refresh Temperature"
+      },
+      "reset_filter_indicator": {
+        "name": "Reset Filter Indicator"
       }
     },
     "binary_sensor": {
@@ -70,11 +73,6 @@
       },
       "power_supply_connection": {
         "name": "Power Supply Connection"
-      }
-    },
-    "button": {
-      "reset_filter_indicator": {
-        "name": "Reset Filter Indicator"
       }
     },
     "light": {

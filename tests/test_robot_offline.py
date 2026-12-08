@@ -5,14 +5,8 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from homeassistant.components.vacuum import SERVICE_START
-from homeassistant.const import Platform
-from homeassistant.exceptions import HomeAssistantError
-from homeassistant.util import slugify
 
-from custom_components.mydolphin_plus.common.base_entity import (
-    MyDolphinPlusBaseEntity,
-)
+from custom_components.mydolphin_plus.common.base_entity import MyDolphinPlusBaseEntity
 from custom_components.mydolphin_plus.common.consts import (
     DATA_KEY_AWS_BROKER,
     DATA_KEY_POWER_SUPPLY_CONNECTION,
@@ -27,6 +21,10 @@ from custom_components.mydolphin_plus.common.robot_family import RobotFamily
 from custom_components.mydolphin_plus.managers.coordinator import (
     MyDolphinPlusCoordinator,
 )
+from homeassistant.components.vacuum import SERVICE_START
+from homeassistant.const import Platform
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.util import slugify
 
 ONLINE = {"isConnected": {"connected": True}}
 OFFLINE = {"isConnected": {"connected": False}}

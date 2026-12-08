@@ -352,7 +352,10 @@ def get_entity_descriptions(
         and (
             entity_description.supported_robot == RobotFamily.ALL
             or entity_description.supported_robot == robot_family
-            or (family_missing and entity_description.supported_robot == RobotFamily.M700)
+            or (
+                family_missing
+                and entity_description.supported_robot == RobotFamily.M700
+            )
         )
     ]
 

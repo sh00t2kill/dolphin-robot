@@ -520,9 +520,7 @@ class AWSClient:
             and isinstance(time_zone, (int, float))
             and not isinstance(time_zone, bool)
         ):
-            measured_at = datetime.fromtimestamp(
-                device_timestamp - time_zone * 60, UTC
-            )
+            measured_at = datetime.fromtimestamp(device_timestamp - time_zone * 60, UTC)
 
             if measured_at <= received_at + timedelta(minutes=5):
                 return measured_at.isoformat()

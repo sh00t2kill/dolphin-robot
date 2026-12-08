@@ -4,8 +4,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from homeassistant.const import ATTR_STATE, Platform
-
 from custom_components.mydolphin_plus.common.connectivity_status import (
     ConnectivityStatus,
 )
@@ -28,6 +26,7 @@ from custom_components.mydolphin_plus.managers.aws_client import AWSClient
 from custom_components.mydolphin_plus.managers.coordinator import (
     MyDolphinPlusCoordinator,
 )
+from homeassistant.const import ATTR_STATE, Platform
 
 
 def test_missing_family_keeps_temperature_controls_available():
