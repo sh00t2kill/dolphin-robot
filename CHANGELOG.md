@@ -1,5 +1,115 @@
 # Changelog
 
+## v1.0.27
+
+- Keep the stored Cognito login unless Cognito returns `NotAuthorizedException`; a network, timeout, or other non-auth failure retries instead of forcing a new OTP. Thanks to [@daaknes](https://github.com/daaknes) in [#318](https://github.com/sh00t2kill/dolphin-robot/pull/318), fixing [#296](https://github.com/sh00t2kill/dolphin-robot/issues/296) reported by [@cnotin](https://github.com/cnotin).
+- On an old HTTP 401, expire only the IdToken and refresh it with the stored refresh token ([#318](https://github.com/sh00t2kill/dolphin-robot/pull/318) by [@daaknes](https://github.com/daaknes)).
+- Start Home Assistant reauthentication without awaiting `async_start_reauth`. Thanks to [@daaknes](https://github.com/daaknes) in [#318](https://github.com/sh00t2kill/dolphin-robot/pull/318) and [@derekclapham](https://github.com/derekclapham) in [#300](https://github.com/sh00t2kill/dolphin-robot/pull/300).
+- Tests and the temporary-outage note follow [@cnotin](https://github.com/cnotin) in [#298](https://github.com/sh00t2kill/dolphin-robot/pull/298).
+- Redact Cognito tokens and AWS credentials in logs. Thanks to [@sebr](https://github.com/sebr) in [#313](https://github.com/sh00t2kill/dolphin-robot/pull/313).
+- Robot updates no longer lag after a clean mode change. Thanks to [@sebr](https://github.com/sebr) in [#308](https://github.com/sh00t2kill/dolphin-robot/pull/308).
+- Show Cycle Time and Cycle Time Left in hours and minutes. Thanks to [@sebr](https://github.com/sebr) in [#312](https://github.com/sh00t2kill/dolphin-robot/pull/312).
+- Show the robot's model and firmware, with the power supply as its own device, including power-supply connectivity and marking the robot unavailable while the power supply is offline. Thanks to [@sebr](https://github.com/sebr) in [#311](https://github.com/sh00t2kill/dolphin-robot/pull/311).
+- Each clean mode keeps its own duration. Starting a clean copies that duration into the Cycle Time number, which is what init sends. Changing Cycle Time after the start is sent for this cycle and does not change the mode duration.
+- The vacuum lists the clean modes the robot supports and adds Full coverage (`stairs`). Thanks to [@sebr](https://github.com/sebr) in [#315](https://github.com/sh00t2kill/dolphin-robot/pull/315), fixing [#304](https://github.com/sh00t2kill/dolphin-robot/issues/304).
+- Fix hassfest and HACS validation. Thanks to [@sebr](https://github.com/sebr) in [#306](https://github.com/sh00t2kill/dolphin-robot/pull/306).
+- Fix the Filter Status icon, add the Status error translation, and show LED Intensity as a percentage. Thanks to [@sebr](https://github.com/sebr) in [#307](https://github.com/sh00t2kill/dolphin-robot/pull/307).
+- Remove the vacuum Locate action. The LED light entity turns the robot light on and off. Thanks to [@sebr](https://github.com/sebr) in [#309](https://github.com/sh00t2kill/dolphin-robot/pull/309).
+- Remove the battery sensor, which always showed 100%. Thanks to [@sebr](https://github.com/sebr) in [#310](https://github.com/sh00t2kill/dolphin-robot/pull/310).
+- Add `mydolphin_plus.start_cleaning` to start a cycle in a chosen clean mode, including Full coverage. Thanks to [@derekclapham](https://github.com/derekclapham) in [#301](https://github.com/sh00t2kill/dolphin-robot/pull/301).
+- Add a Reset Filter Indicator button that clears the filter bag indication. Thanks to [@briansteven](https://github.com/briansteven) in [#302](https://github.com/sh00t2kill/dolphin-robot/pull/302), for [#160](https://github.com/sh00t2kill/dolphin-robot/issues/160).
+- Add a Refresh Temperature button for M700 cleaners, including an OTP profile with no robot family. Automatic requests are limited to every 10 minutes, and the reported time comes from the power supply measurement. Thanks to [@dlucre](https://github.com/dlucre) in [#305](https://github.com/sh00t2kill/dolphin-robot/pull/305), for [#281](https://github.com/sh00t2kill/dolphin-robot/issues/281).
+
+## v1.0.26
+
+- Use vacuum `activity` instead of `state` for start and pause actions (Home Assistant 2026.x forward compatibility)
+- Align HACS metadata with the integration manifest: Cloud Push `iot_class` and minimum Home Assistant 2026.1.0
+- Correct `vacuum_state` return type to `VacuumActivity` in system details
+- Schedule connectivity status handlers with `hass.async_create_task` instead of `loop.create_task().__await__()`
+- Remove unused legacy schedule service schema module
+
+## v1.0.26b3
+
+- Fix pause control so active robots send the power-off command instead of only acting while docked
+- Update config entry unload and removal handling for newer Home Assistant lifecycle behavior
+- Remove deprecated config flow connection class usage and rely on manifest `iot_class`
+- Use Home Assistant's managed options flow config entry access
+- Add French translation support
+- Fix AWS credential refresh when the last fetch timestamp is missing
+
+## v1.0.26b2
+
+- Preserve stored Cognito tokens across Home Assistant restarts when cached AWS IoT credentials expire
+- Clear only stale AWS credential cache metadata so the integration can refresh credentials without forcing reauthentication
+
+## v1.0.26b1
+
+- Merge pull request [#270](https://github.com/sh00t2kill/dolphin-robot/pull/270) from `yumlevi/cognito-otp-login`
+- Replace login flow with Cognito OTP login flow
+- Add Home Assistant native reauthentication flow for expired or invalid credentials
+- Trigger linked reauth prompt when refresh token is missing/expired, including for users upgrading from versions earlier than OTP support
+
+## v1.0.25
+
+- Fix AWS token generation errors for users upgrading from older versions
+  - Resolves "Value cannot be null. Parameter name: s" error
+  - Resolves "The input is not a valid Base-64 string" error
+  - Automatically fetch missing motor unit serial for upgraded installations
+- Ensure token fetching works properly for all upgraded installations
+- Add validation to prevent encryption of null/empty motor unit serial values
+- Add validation to prevent API calls with invalid or missing AWS tokens
+- Prevent clearing the motor serial number when reset_login_details
+- Fix payload handling in AWS token generation when 401 errors occur
+- Refactor AWSClient to include callback for real-time MQTT data updates
+- Add credential validation in ConfigManager
+- Enhance connectivity status handling and improve API response validation
+- Add MQTT update debouncing documentation
+- Add workflows and entities documentation
+
+## v1.0.25b5
+
+- Fix payload handling in AWS token generation when 401 errors occur
+- Refactor AWSClient to include callback for real-time MQTT data updates
+- Add credential validation in ConfigManager
+- Enhance connectivity status handling and improve API response validation
+- Add MQTT update debouncing documentation
+- Add workflows and entities documentation
+
+## v1.0.25b4
+
+- Prevent clearing the motor serial number when reset_login_details
+
+## v1.0.25b3
+
+- Add validation to prevent API calls with invalid or missing AWS tokens
+
+## v1.0.25b2
+
+- Ensure token fetching works properly for all upgraded installations
+
+## v1.0.25b1
+
+- Fix AWS token generation errors for users upgrading from older versions
+  - Resolves "Value cannot be null. Parameter name: s" error
+  - Resolves "The input is not a valid Base-64 string" error
+  - Automatically fetch missing motor unit serial for upgraded installations
+- Add validation to prevent encryption of null/empty motor unit serial values
+
+## v1.0.24
+
+- Implement exponential backoff for reconnection attempts to prevent aggressive retries
+  - Initial retry after 1 minute, increasing to 2, 4, 8, and maximum 15 minutes
+  - Reduces server load during extended connection issues
+- Add AWS IoT credential caching with 2-hour validity
+  - Credentials are cached and reused for 1h50m after successful fetch
+  - Eliminates redundant token API calls when credentials are still valid
+- Implement rate limiting for token endpoint calls
+  - Minimum 5-minute interval between token API requests
+  - Protects against API rate limiting during recurring disconnection issues
+- Reduce token API calls from ~20-30 per hour during outages to ~1 per hour maximum
+- Fix excessive API calls to Maytronics token endpoint during recurring disconnections
+- Fix integration-version header value
+
 ## v1.0.23
 
 - Remove navigate service (`mydolphin_plus.navigate`)

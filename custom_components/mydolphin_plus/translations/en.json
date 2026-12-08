@@ -1,32 +1,52 @@
 {
   "config": {
+    "abort": {
+      "reauth_successful": "Reauthentication was successful"
+    },
     "error": {
       "already_configured": "Integration already configured with the name",
-      "corrupted_encryption_key": "Encryption key got corrupted, please remove the integration and re-add it",
       "invalid_account": "Invalid account",
-      "invalid_credentials": "Invalid credentials",
+      "invalid_otp": "Invalid or expired login code",
       "invalid_server_details": "Invalid server details",
-      "missing_permanent_api_key": "Missing permanent API key"
+      "otp_send_failed": "Failed to send login code, check the email and try again"
     },
     "step": {
       "user": {
         "data": {
-          "password": "Password",
-          "reset_password": "Reset account password (Workaround for OTP)",
-          "username": "Username"
+          "title": "Title",
+          "username": "Email"
         },
-        "description": "Set up your MyDolphin Plus details",
+        "description": "Enter your MyDolphin Plus account email. A login code will be sent to your inbox.",
         "title": "Set up MyDolphin Plus"
+      },
+      "otp": {
+        "data": {
+          "otp": "Login code"
+        },
+        "description": "Enter the login code sent to your email.",
+        "title": "Confirm OTP"
+      },
+      "reauth_confirm": {
+        "description": "Your MyDolphin Plus session expired. Continue to sign in again with a fresh login code.",
+        "title": "Reauthenticate MyDolphin Plus"
       }
     }
   },
   "entity": {
+    "button": {
+      "refresh_temperature": {
+        "name": "Refresh Temperature"
+      },
+      "reset_filter_indicator": {
+        "name": "Reset Filter Indicator"
+      }
+    },
     "binary_sensor": {
       "aws_broker": {
         "name": "AWS Broker"
       },
-      "weekly_scheduler": {
-        "name": "Weekly Scheduler"
+      "power_supply_connection": {
+        "name": "Power Supply Connection"
       }
     },
     "light": {
@@ -35,26 +55,11 @@
       }
     },
     "number": {
-      "cycle_time_all": {
-        "name": "Cycle Time Regular"
-      },
-      "cycle_time_floor": {
-        "name": "Cycle Time Floor only"
-      },
-      "cycle_time_pickup": {
-        "name": "Cycle Time Pickup"
-      },
-      "cycle_time_short": {
-        "name": "Cycle Time Fast mode"
-      },
-      "cycle_time_ultra": {
-        "name": "Cycle Time Ultra clean"
-      },
-      "cycle_time_water": {
-        "name": "Cycle Time Water line"
-      },
       "led_intensity": {
         "name": "LED Intensity"
+      },
+      "cycle_time": {
+        "name": "Cycle Time"
       }
     },
     "select": {
@@ -76,6 +81,7 @@
           "pickup": "Pickup",
           "short": "Fast mode",
           "ultra": "Ultra clean",
+          "stairs": "Full coverage",
           "water": "Water line"
         }
       },
@@ -135,10 +141,10 @@
         "state_attributes": {
           "instructions": {
             "state": {
-              "3": "Please follow these steps:\n1. Unplug the power supply.\n2. Clean the debris from the impeller opening.\n3. Dismantle the impeller compartment if the debris is inaccessible.\n4. Re-assemble the robot, plug in the power supply, and try to operate again.\n5. If the above doesn\u00e2\u20ac\u2122t help, contact your dealer",
-              "5": "Please follow these steps:\n1. Unplug the power supply.\n2. Clean the debris from the impeller opening.\n3. Dismantle the impeller compartment if the debris is inaccessible.\n4. Re-assemble the robot, plug in the power supply, and try to operate again.\n5. If the above doesn\u00e2\u20ac\u2122t help, contact your dealer",
-              "7": "Please follow these steps:\n1. Unplug the power supply.\n2. Remove any object or blockage from the driving system.\n3. Plug in the power supply and try to operate again.\n4. If the above doesn\u00e2\u20ac\u2122t help, please contact your dealer",
-              "9": "Please follow these steps:\n1. Unplug the power supply.\n2. Remove any object or blockage from the driving system.\n 3. Plug in the power supply and try to operate again.\n4. If the above doesn\u00e2\u20ac\u2122t help, please contact your dealer"
+              "3": "Please follow these steps:\n1. Unplug the power supply.\n2. Clean the debris from the impeller opening.\n3. Dismantle the impeller compartment if the debris is inaccessible.\n4. Re-assemble the robot, plug in the power supply, and try to operate again.\n5. If the above doesnâ€™t help, contact your dealer",
+              "5": "Please follow these steps:\n1. Unplug the power supply.\n2. Clean the debris from the impeller opening.\n3. Dismantle the impeller compartment if the debris is inaccessible.\n4. Re-assemble the robot, plug in the power supply, and try to operate again.\n5. If the above doesnâ€™t help, contact your dealer",
+              "7": "Please follow these steps:\n1. Unplug the power supply.\n2. Remove any object or blockage from the driving system.\n3. Plug in the power supply and try to operate again.\n4. If the above doesnâ€™t help, please contact your dealer",
+              "9": "Please follow these steps:\n1. Unplug the power supply.\n2. Remove any object or blockage from the driving system.\n 3. Plug in the power supply and try to operate again.\n4. If the above doesnâ€™t help, please contact your dealer"
             }
           }
         }
@@ -189,10 +195,10 @@
         "state_attributes": {
           "instructions": {
             "state": {
-              "3": "Please follow these steps:\n1. Unplug the power supply.\n2. Clean the debris from the impeller opening.\n3. Dismantle the impeller compartment if the debris is inaccessible.\n4. Re-assemble the robot, plug in the power supply, and try to operate again.\n5. If the above doesn\u00e2\u20ac\u2122t help, contact your dealer",
-              "5": "Please follow these steps:\n1. Unplug the power supply.\n2. Clean the debris from the impeller opening.\n3. Dismantle the impeller compartment if the debris is inaccessible.\n4. Re-assemble the robot, plug in the power supply, and try to operate again.\n5. If the above doesn\u00e2\u20ac\u2122t help, contact your dealer",
-              "7": "Please follow these steps:\n1. Unplug the power supply.\n2. Remove any object or blockage from the driving system.\n3. Plug in the power supply and try to operate again.\n4. If the above doesn\u00e2\u20ac\u2122t help, please contact your dealer",
-              "9": "Please follow these steps:\n1. Unplug the power supply.\n2. Remove any object or blockage from the driving system.\n 3. Plug in the power supply and try to operate again.\n4. If the above doesn\u00e2\u20ac\u2122t help, please contact your dealer"
+              "3": "Please follow these steps:\n1. Unplug the power supply.\n2. Clean the debris from the impeller opening.\n3. Dismantle the impeller compartment if the debris is inaccessible.\n4. Re-assemble the robot, plug in the power supply, and try to operate again.\n5. If the above doesnâ€™t help, contact your dealer",
+              "5": "Please follow these steps:\n1. Unplug the power supply.\n2. Clean the debris from the impeller opening.\n3. Dismantle the impeller compartment if the debris is inaccessible.\n4. Re-assemble the robot, plug in the power supply, and try to operate again.\n5. If the above doesnâ€™t help, contact your dealer",
+              "7": "Please follow these steps:\n1. Unplug the power supply.\n2. Remove any object or blockage from the driving system.\n3. Plug in the power supply and try to operate again.\n4. If the above doesnâ€™t help, please contact your dealer",
+              "9": "Please follow these steps:\n1. Unplug the power supply.\n2. Remove any object or blockage from the driving system.\n 3. Plug in the power supply and try to operate again.\n4. If the above doesnâ€™t help, please contact your dealer"
             }
           }
         }
@@ -218,6 +224,7 @@
         "name": "Status",
         "state": {
           "cleaning": "Cleaning",
+          "error": "Error",
           "holddelay": "Idle (Delay)",
           "holdweekly": "Idle (Weekly)",
           "init": "Checking Environment",
@@ -237,6 +244,7 @@
               "pickup": "Pickup",
               "short": "Fast mode",
               "ultra": "Ultra clean",
+              "stairs": "Full coverage",
               "water": "Water line"
             }
           }
@@ -247,21 +255,46 @@
   "options": {
     "error": {
       "already_configured": "Integration already configured with the name",
-      "corrupted_encryption_key": "Encryption key got corrupted, please remove the integration and re-add it",
       "invalid_account": "Invalid account",
-      "invalid_credentials": "Invalid credentials",
+      "invalid_otp": "Invalid or expired login code",
       "invalid_server_details": "Invalid server details",
-      "missing_permanent_api_key": "Missing permanent API key"
+      "otp_send_failed": "Failed to send login code, check the email and try again"
     },
     "step": {
-      "mydolphin_plus_additional_settings": {
+      "init": {
         "data": {
-          "password": "Password",
-          "reset_password": "Reset account password (Workaround for OTP)",
-          "username": "Username"
+          "title": "Title",
+          "username": "Email"
         },
-        "description": "Set up username and password.",
-        "title": "Options for MyDolphin Plus."
+        "description": "Enter your MyDolphin Plus email to receive a fresh login code.",
+        "title": "Re-authenticate MyDolphin Plus"
+      },
+      "otp": {
+        "data": {
+          "otp": "Login code"
+        },
+        "description": "Enter the login code sent to your email.",
+        "title": "Confirm OTP"
+      }
+    }
+  },
+  "exceptions": {
+    "robot_offline": {
+      "message": "The robot is offline. Check that the power supply is on and connected to Wi-Fi."
+    },
+    "cycle_time_needs_cleaning": {
+      "message": "The robot only accepts a new cycle time while it is cleaning."
+    }
+  },
+  "services": {
+    "start_cleaning": {
+      "name": "Start cleaning",
+      "description": "Starts a cleaning cycle in a specific clean mode.",
+      "fields": {
+        "mode": {
+          "name": "Clean mode",
+          "description": "The clean mode to run."
+        }
       }
     }
   }

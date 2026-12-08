@@ -2,8 +2,9 @@ from abc import ABC
 import logging
 from typing import Any
 
+import voluptuous as vol
+
 from homeassistant.components.vacuum import (
-    SERVICE_LOCATE,
     SERVICE_PAUSE,
     SERVICE_RETURN_TO_BASE,
     SERVICE_SET_FAN_SPEED,
@@ -12,12 +13,14 @@ from homeassistant.components.vacuum import (
     VacuumActivity,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_MODE, ATTR_STATE, Platform
+from homeassistant.const import ATTR_MODE, ATTR_STATE, CONF_MODE, Platform
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_platform
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .common.base_entity import MyDolphinPlusBaseEntity, async_setup_entities
-from .common.consts import ATTR_ATTRIBUTES, SIGNAL_DEVICE_NEW
+from .common.clean_modes import CleanModes
+from .common.consts import ATTR_ATTRIBUTES, SERVICE_START_CLEANING, SIGNAL_DEVICE_NEW
 from .common.entity_descriptions import MyDolphinPlusVacuumEntityDescription
 from .managers.coordinator import MyDolphinPlusCoordinator
 
@@ -44,6 +47,18 @@ async def async_setup_entry(
         async_dispatcher_connect(hass, SIGNAL_DEVICE_NEW, _async_device_new)
     )
 
+    platform = entity_platform.async_get_current_platform()
+
+    platform.async_register_entity_service(
+        SERVICE_START_CLEANING,
+        {
+            vol.Required(CONF_MODE): vol.In(
+                [str(clean_mode) for clean_mode in CleanModes]
+            )
+        },
+        "async_start_cleaning",
+    )
+
 
 class MyDolphinPlusVacuumEntity(MyDolphinPlusBaseEntity, StateVacuumEntity, ABC):
     """Representation of a sensor."""
@@ -56,9 +71,8 @@ class MyDolphinPlusVacuumEntity(MyDolphinPlusBaseEntity, StateVacuumEntity, ABC)
         super().__init__(entity_description, coordinator)
 
         self._attr_supported_features = entity_description.features
-        self._attr_fan_speed_list = entity_description.fan_speed_list
+        self._attr_fan_speed_list = coordinator.clean_modes
 
-        # Battery level is now handled by a dedicated battery sensor
         self._attr_activity = VacuumActivity.DOCKED
 
     @property
@@ -74,14 +88,14 @@ class MyDolphinPlusVacuumEntity(MyDolphinPlusBaseEntity, StateVacuumEntity, ABC)
         await self.async_execute_device_action(SERVICE_SET_FAN_SPEED, fan_speed)
 
     async def async_start(self) -> None:
-        await self.async_execute_device_action(SERVICE_START, self.state)
+        await self.async_execute_device_action(SERVICE_START, self.activity)
+
+    async def async_start_cleaning(self, mode: str) -> None:
+        """Start a cleaning cycle in the requested clean mode."""
+        await self.async_execute_device_action(SERVICE_START_CLEANING, mode)
 
     async def async_pause(self, **kwargs: Any) -> None:
-        await self.async_execute_device_action(SERVICE_PAUSE, self.state)
-
-    async def async_locate(self, **kwargs: Any) -> None:
-        """Locate the vacuum cleaner."""
-        await self.async_execute_device_action(SERVICE_LOCATE)
+        await self.async_execute_device_action(SERVICE_PAUSE, self.activity)
 
     def update_component(self, data):
         """Fetch new state parameters for the sensor."""
@@ -100,6 +114,7 @@ class MyDolphinPlusVacuumEntity(MyDolphinPlusBaseEntity, StateVacuumEntity, ABC)
 
             self._attr_extra_state_attributes = attributes
             self._attr_fan_speed = fan_speed
+            self._attr_fan_speed_list = self.coordinator.clean_modes
 
         else:
             self._attr_activity = VacuumActivity.DOCKED

@@ -4,8 +4,13 @@ from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntityDescription,
 )
+from homeassistant.components.button import ButtonEntityDescription
 from homeassistant.components.light import LightEntityDescription
-from homeassistant.components.number import NumberDeviceClass, NumberEntityDescription
+from homeassistant.components.number import (
+    NumberDeviceClass,
+    NumberEntityDescription,
+    NumberMode,
+)
 from homeassistant.components.remote import RemoteEntityDescription, RemoteEntityFeature
 from homeassistant.components.select import SelectEntityDescription
 from homeassistant.components.sensor import (
@@ -18,6 +23,7 @@ from homeassistant.components.vacuum import (
     VacuumEntityFeature,
 )
 from homeassistant.const import (
+    PERCENTAGE,
     SIGNAL_STRENGTH_DECIBELS,
     EntityCategory,
     Platform,
@@ -34,7 +40,6 @@ from .clean_modes import (
 )
 from .consts import (
     DATA_KEY_AWS_BROKER,
-    DATA_KEY_BATTERY,
     DATA_KEY_CLEAN_MODE,
     DATA_KEY_CYCLE_COUNT,
     DATA_KEY_CYCLE_TIME,
@@ -44,9 +49,12 @@ from .consts import (
     DATA_KEY_LED_INTENSITY,
     DATA_KEY_LED_MODE,
     DATA_KEY_NETWORK_NAME,
+    DATA_KEY_POWER_SUPPLY_CONNECTION,
     DATA_KEY_POWER_SUPPLY_STATUS,
     DATA_KEY_PWS_ERROR,
+    DATA_KEY_REFRESH_TEMPERATURE,
     DATA_KEY_REMOTE,
+    DATA_KEY_RESET_FILTER_INDICATOR,
     DATA_KEY_ROBOT_ERROR,
     DATA_KEY_ROBOT_STATUS,
     DATA_KEY_ROBOT_TYPE,
@@ -65,6 +73,9 @@ from .robot_family import RobotFamily
 class MyDolphinPlusEntityDescription(EntityDescription):
     platform: Platform | None = None
     supported_robot: RobotFamily = RobotFamily.ALL
+    power_supply: bool = False
+    # Stays available while the power supply is offline
+    available_offline: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -75,7 +86,6 @@ class MyDolphinPlusVacuumEntityDescription(
 
     platform: Platform | None = Platform.VACUUM
     features: VacuumEntityFeature = VacuumEntityFeature(0)
-    fan_speed_list: list[str] = ()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -106,6 +116,13 @@ class MyDolphinPlusSensorEntityDescription(
 
 
 @dataclass(frozen=True, kw_only=True)
+class MyDolphinPlusButtonEntityDescription(
+    ButtonEntityDescription, MyDolphinPlusEntityDescription
+):
+    platform: Platform | None = Platform.BUTTON
+
+
+@dataclass(frozen=True, kw_only=True)
 class MyDolphinPlusSelectEntityDescription(
     SelectEntityDescription, MyDolphinPlusEntityDescription
 ):
@@ -131,7 +148,6 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         key=slugify(DATA_KEY_VACUUM),
         name="",
         features=VACUUM_FEATURES,
-        fan_speed_list=list(CleanModes),
         translation_key=slugify(DATA_KEY_VACUUM),
     ),
     MyDolphinPlusRemoteEntityDescription(
@@ -140,6 +156,13 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         features=RemoteEntityFeature.ACTIVITY,
         activity_list=list(JoystickDirection),
         translation_key=slugify(DATA_KEY_REMOTE),
+    ),
+    MyDolphinPlusButtonEntityDescription(
+        key=slugify(DATA_KEY_REFRESH_TEMPERATURE),
+        name=DATA_KEY_REFRESH_TEMPERATURE,
+        icon="mdi:refresh",
+        supported_robot=RobotFamily.M700,
+        translation_key=slugify(DATA_KEY_REFRESH_TEMPERATURE),
     ),
     MyDolphinPlusLightEntityDescription(
         key=slugify(DATA_KEY_LED),
@@ -160,7 +183,7 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         native_min_value=0,
         native_max_value=100,
         entity_category=EntityCategory.CONFIG,
-        device_class=NumberDeviceClass.POWER_FACTOR,
+        native_unit_of_measurement=PERCENTAGE,
         translation_key=slugify(DATA_KEY_LED_INTENSITY),
     ),
     MyDolphinPlusSensorEntityDescription(
@@ -176,12 +199,14 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS,
         translation_key=slugify(DATA_KEY_RSSI),
+        power_supply=True,
     ),
     MyDolphinPlusSensorEntityDescription(
         key=slugify(DATA_KEY_NETWORK_NAME),
         name=DATA_KEY_NETWORK_NAME,
         entity_category=EntityCategory.DIAGNOSTIC,
         translation_key=slugify(DATA_KEY_NETWORK_NAME),
+        power_supply=True,
     ),
     MyDolphinPlusSensorEntityDescription(
         key=slugify(DATA_KEY_CLEAN_MODE),
@@ -194,6 +219,7 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         name=DATA_KEY_POWER_SUPPLY_STATUS,
         entity_category=EntityCategory.DIAGNOSTIC,
         translation_key=slugify(DATA_KEY_POWER_SUPPLY_STATUS),
+        power_supply=True,
     ),
     MyDolphinPlusSensorEntityDescription(
         key=slugify(DATA_KEY_ROBOT_STATUS),
@@ -219,11 +245,21 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         name=DATA_KEY_FILTER_STATUS,
         translation_key=slugify(DATA_KEY_FILTER_STATUS),
     ),
-    MyDolphinPlusSensorEntityDescription(
+    MyDolphinPlusButtonEntityDescription(
+        key=slugify(DATA_KEY_RESET_FILTER_INDICATOR),
+        name=DATA_KEY_RESET_FILTER_INDICATOR,
+        icon="mdi:filter-check",
+        entity_category=EntityCategory.CONFIG,
+        translation_key=slugify(DATA_KEY_RESET_FILTER_INDICATOR),
+    ),
+    MyDolphinPlusNumberEntityDescription(
         key=slugify(DATA_KEY_CYCLE_TIME),
         name=DATA_KEY_CYCLE_TIME,
-        device_class=SensorDeviceClass.DURATION,
-        state_class=SensorStateClass.MEASUREMENT,
+        device_class=NumberDeviceClass.DURATION,
+        native_min_value=1,
+        native_max_value=600,
+        native_step=1,
+        mode=NumberMode.BOX,
         native_unit_of_measurement=UnitOfTime.MINUTES,
         translation_key=slugify(DATA_KEY_CYCLE_TIME),
     ),
@@ -233,6 +269,10 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.HOURS,
+        # The frontend rounds hours to this many places before showing
+        # hours and minutes, so 3 places keeps the minutes right
+        suggested_display_precision=3,
         translation_key=slugify(DATA_KEY_CYCLE_TIME_LEFT),
     ),
     MyDolphinPlusBinarySensorEntityDescription(
@@ -242,6 +282,17 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         entity_category=EntityCategory.DIAGNOSTIC,
         translation_key=slugify(DATA_KEY_AWS_BROKER),
+        power_supply=True,
+        available_offline=True,
+    ),
+    MyDolphinPlusBinarySensorEntityDescription(
+        key=slugify(DATA_KEY_POWER_SUPPLY_CONNECTION),
+        name=DATA_KEY_POWER_SUPPLY_CONNECTION,
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        translation_key=slugify(DATA_KEY_POWER_SUPPLY_CONNECTION),
+        power_supply=True,
+        available_offline=True,
     ),
     MyDolphinPlusSensorEntityDescription(
         key=slugify(DATA_KEY_ROBOT_ERROR),
@@ -256,14 +307,7 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
         icon="mdi:water-boiler",
         entity_category=EntityCategory.DIAGNOSTIC,
         translation_key=slugify(DATA_KEY_PWS_ERROR),
-    ),
-    MyDolphinPlusSensorEntityDescription(
-        key=slugify(DATA_KEY_BATTERY),
-        name=DATA_KEY_BATTERY,
-        device_class=SensorDeviceClass.BATTERY,
-        native_unit_of_measurement="%",
-        state_class=SensorStateClass.MEASUREMENT,
-        translation_key=slugify(DATA_KEY_BATTERY),
+        power_supply=True,
     ),
     MyDolphinPlusSensorEntityDescription(
         key=slugify(DYNAMIC_DESCRIPTION_TEMPERATURE),
@@ -277,24 +321,29 @@ ENTITY_DESCRIPTIONS: list[MyDolphinPlusEntityDescription] = [
 ]
 
 for clean_mode in list(CleanModes):
-    name = get_clean_mode_cycle_time_name(CleanModes(clean_mode))
-    key = get_clean_mode_cycle_time_key(CleanModes(clean_mode))
+    mode = CleanModes(clean_mode)
+    name = get_clean_mode_cycle_time_name(mode)
+    key = get_clean_mode_cycle_time_key(mode)
 
-    ed = MyDolphinPlusNumberEntityDescription(
-        key=key,
-        name=name,
-        native_min_value=0,
-        native_max_value=600,
-        entity_category=EntityCategory.CONFIG,
-        native_unit_of_measurement=UnitOfTime.MINUTES,
-        translation_key=key,
+    ENTITY_DESCRIPTIONS.append(
+        MyDolphinPlusNumberEntityDescription(
+            key=key,
+            name=name,
+            native_min_value=1,
+            native_max_value=600,
+            native_step=1,
+            mode=NumberMode.BOX,
+            entity_category=EntityCategory.CONFIG,
+            native_unit_of_measurement=UnitOfTime.MINUTES,
+            translation_key=key,
+        )
     )
-
-    ENTITY_DESCRIPTIONS.append(ed)
 
 
 def get_entity_descriptions(
-    platform: Platform, robot_family: RobotFamily | None
+    platform: Platform,
+    robot_family: RobotFamily | None,
+    family_missing: bool = False,
 ) -> list[MyDolphinPlusEntityDescription]:
     result = [
         entity_description
@@ -303,6 +352,10 @@ def get_entity_descriptions(
         and (
             entity_description.supported_robot == RobotFamily.ALL
             or entity_description.supported_robot == robot_family
+            or (
+                family_missing
+                and entity_description.supported_robot == RobotFamily.M700
+            )
         )
     ]
 
