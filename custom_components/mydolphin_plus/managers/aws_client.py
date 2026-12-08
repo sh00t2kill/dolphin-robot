@@ -45,7 +45,6 @@ from ..common.consts import (
     DATA_SCHEDULE_TIME_HOURS,
     DATA_SCHEDULE_TIME_MINUTES,
     DATA_SECTION_ACTIVITY,
-    DATA_SECTION_CLEANING_MODES,
     DATA_SECTION_CYCLE_INFO,
     DATA_SECTION_DYNAMIC,
     DATA_SECTION_FILTER_BAG_INDICATION,
@@ -614,7 +613,7 @@ class AWSClient:
 
     def _send_started_mode_cycle_time(self, reported: dict):
         """
-        Send the robot's own cycle time for the mode Home Assistant started.
+        Send the stored duration for the mode Home Assistant started.
 
         Otherwise the robot keeps the cycle time of its last clean. It ignores
         a cycle time until it starts up, so wait for that, as the app does.
@@ -632,7 +631,7 @@ class AWSClient:
         if time.monotonic() - self._started_at > CYCLE_TIME_AFTER_START_TIMEOUT_SECONDS:
             return
 
-        cycle_time = self.data.get(DATA_SECTION_CLEANING_MODES, {}).get(clean_mode)
+        cycle_time = self._config_manager.get_clean_cycle_time(clean_mode)
 
         if isinstance(cycle_time, int) and cycle_time > 0:
             self.set_cycle_time(cycle_time)
