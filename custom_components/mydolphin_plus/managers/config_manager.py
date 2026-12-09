@@ -36,6 +36,7 @@ from ..common.consts import (
     TO_REDACT,
     TOKEN_PARAMS,
 )
+from ..common.device_info import device_info_as_dict
 from ..common.entity_descriptions import MyDolphinPlusEntityDescription
 from ..models.config_data import ConfigData
 
@@ -225,7 +226,7 @@ class ConfigManager:
     ) -> str:
         entity_key = entity_description.key
 
-        device_name = device_info.get("name")
+        device_name = device_info_as_dict(device_info).get("name")
         platform = entity_description.platform
 
         translated_name = self.get_translation(

@@ -125,6 +125,11 @@ from ..common.consts import (
     UPDATE_WS_INTERVAL,
     WS_TEMPERATURE_LAST_UPDATE,
 )
+from ..common.device_info import (
+    SUPPORTS_VIA_DEVICE_ID,
+    device_info_as_dict,
+    find_device,
+)
 from ..common.joystick_direction import JoystickDirection
 from ..models.system_details import SystemDetails
 from .aws_client import AWSClient
@@ -317,8 +322,8 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
             serial_number=serial_number,
             hw_version=robot_type,
             sw_version=robot_version.get(DATA_VERSIONS_ROBOT_SW),
-            via_device=(DEFAULT_NAME, self._power_supply_id),
             configuration_url=CONFIGURATION_URL,
+            **self._via_power_supply(),
         )
 
         return device_info
@@ -350,38 +355,60 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
     def _power_supply_id(self) -> str:
         return f"{self.config_manager.serial_number}_power_supply"
 
+    def _via_power_supply(self) -> dict:
+        """Link the robot to the power supply device.
+
+        From Home Assistant 2026.8 by the power supply's device ID (`via_device` is
+        deprecated and stops working in 2027.8), so once that device exists.
+        """
+        if not SUPPORTS_VIA_DEVICE_ID:
+            return {"via_device": (DEFAULT_NAME, self._power_supply_id)}
+
+        entry = self.config_manager.entry
+        if entry is None:
+            return {}
+
+        power_supply = find_device(
+            dr.async_get(self.hass),
+            entry.entry_id,
+            {(DEFAULT_NAME, self._power_supply_id)},
+        )
+
+        return {} if power_supply is None else {"via_device_id": power_supply.id}
+
     def _create_power_supply_device(self):
         """Create the power supply before the robot device that links to it."""
         device_registry = dr.async_get(self.hass)
 
         device_registry.async_get_or_create(
             config_entry_id=self.config_manager.entry.entry_id,
-            **self.get_power_supply_device(),
+            **device_info_as_dict(self.get_power_supply_device()),
         )
 
     def _update_device_registry(self):
         """Copy the product and versions onto the devices once they load."""
         device_registry = dr.async_get(self.hass)
+        entry_id = self.config_manager.entry.entry_id
 
         for device_info in (self.get_power_supply_device(), self.get_device()):
-            device = device_registry.async_get_device(
-                identifiers=device_info["identifiers"]
-            )
+            fields = device_info_as_dict(device_info)
+            device = find_device(device_registry, entry_id, fields.get("identifiers"))
 
             if device is None:
                 continue
 
             changes = {
-                key: device_info.get(key)
+                key: fields.get(key)
                 for key in (
                     "model",
                     "model_id",
                     "hw_version",
                     "sw_version",
                     "serial_number",
+                    "via_device_id",
                 )
-                if device_info.get(key) is not None
-                and getattr(device, key) != device_info.get(key)
+                if fields.get(key) is not None
+                and getattr(device, key) != fields.get(key)
             }
 
             if changes:
