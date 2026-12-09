@@ -12,6 +12,7 @@ from homeassistant.util import slugify
 from ..managers.config_manager import ConfigManager
 from ..managers.coordinator import MyDolphinPlusCoordinator
 from .consts import ATTR_ACTIONS, DATA_ROBOT_FAMILY, DOMAIN
+from .device_info import device_info_as_dict
 from .entity_descriptions import MyDolphinPlusEntityDescription, get_entity_descriptions
 from .robot_family import RobotFamily
 
@@ -62,7 +63,7 @@ class MyDolphinPlusBaseEntity(CoordinatorEntity):
         super().__init__(coordinator)
 
         device_info = coordinator.get_device()
-        identifiers = device_info.get("identifiers")
+        identifiers = device_info_as_dict(device_info).get("identifiers")
         serial_number = list(identifiers)[0][1]
 
         entity_name = coordinator.config_manager.get_entity_name(
