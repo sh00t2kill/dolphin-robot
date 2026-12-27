@@ -13,6 +13,10 @@ from custom_components.mydolphin_plus.common.consts import (
     DEFAULT_NAME,
     DOMAIN,
 )
+from custom_components.mydolphin_plus.common.device_registry_helpers import (
+    async_get_entry_device,
+    device_info_as_dict,
+)
 from custom_components.mydolphin_plus.common.entity_descriptions import (
     ENTITY_DESCRIPTIONS,
     MyDolphinPlusEntityDescription,
@@ -60,7 +64,7 @@ def _coordinator(
         serial_number=SERIAL,
         entry=entry,
         get_entity_name=lambda description, device_info: (
-            f"{device_info['name']} {description.name}"
+            f"{device_info_as_dict(device_info)['name']} {description.name}"
         ),
     )
 
@@ -75,17 +79,20 @@ def test_devices_before_details(hass: HomeAssistant) -> None:
     """Before the details and shadow load the product and versions are unknown."""
     coordinator = _coordinator(hass, LOGIN, {})
 
-    assert coordinator.get_device()["model"] is None
-    assert coordinator.get_device()["model_id"] is None
-    assert coordinator.get_device()["sw_version"] is None
-    assert coordinator.get_power_supply_device()["sw_version"] is None
+    robot = device_info_as_dict(coordinator.get_device())
+    power_supply = device_info_as_dict(coordinator.get_power_supply_device())
+
+    assert robot["model"] is None
+    assert robot["model_id"] is None
+    assert robot["sw_version"] is None
+    assert power_supply["sw_version"] is None
 
 
 def test_devices_from_details(hass: HomeAssistant) -> None:
     """Each device gets its own versions; the robot links to the power supply."""
     coordinator = _coordinator(hass, DETAILS, SHADOW)
 
-    robot = coordinator.get_device()
+    robot = device_info_as_dict(coordinator.get_device())
     assert robot["identifiers"] == ROBOT
     assert robot["model"] == "DOLPHIN PREMIUM 2000 AU"
     assert robot["model_id"] == "99996291-PR2AU"
@@ -94,7 +101,7 @@ def test_devices_from_details(hass: HomeAssistant) -> None:
     assert robot["serial_number"] == SERIAL
     assert robot["via_device"] == next(iter(POWER_SUPPLY))
 
-    power_supply = coordinator.get_power_supply_device()
+    power_supply = device_info_as_dict(coordinator.get_power_supply_device())
     assert power_supply["identifiers"] == POWER_SUPPLY
     assert power_supply["name"] == "Willy Power Supply"
     assert power_supply["sw_version"] == "11.0004"
@@ -111,13 +118,21 @@ async def test_device_registry_updated(hass: HomeAssistant) -> None:
 
     coordinator = _coordinator(hass, LOGIN, {}, entry)
     coordinator._create_power_supply_device()
+    power_supply = async_get_entry_device(
+        device_registry, POWER_SUPPLY, entry.entry_id
+    )
+
+    # Passing via_device to async_get_or_create is deprecated; the robot links
+    # to the power supply by its device ID instead
+    robot_info = device_info_as_dict(coordinator.get_device())
+    robot_info.pop("via_device")
     robot = device_registry.async_get_or_create(
-        config_entry_id=entry.entry_id, **coordinator.get_device()
+        config_entry_id=entry.entry_id, via_device_id=power_supply.id, **robot_info
     )
 
     _coordinator(hass, DETAILS, SHADOW, entry)._update_device_registry()
 
-    power_supply = device_registry.async_get_device(identifiers=POWER_SUPPLY)
+    power_supply = device_registry.async_get(power_supply.id)
     robot = device_registry.async_get(robot.id)
 
     assert robot.via_device_id == power_supply.id
@@ -135,7 +150,36 @@ def test_power_supply_entity_keeps_its_ids(hass: HomeAssistant) -> None:
     rssi = MyDolphinPlusBaseEntity(_description(DATA_KEY_RSSI), coordinator)
     vacuum = MyDolphinPlusBaseEntity(_description(DATA_KEY_VACUUM), coordinator)
 
-    assert rssi.device_info["identifiers"] == POWER_SUPPLY
+    assert device_info_as_dict(rssi.device_info)["identifiers"] == POWER_SUPPLY
     assert rssi.name == "Willy RSSI"
     assert rssi.unique_id == "sensor_serial_willy_rssi"
-    assert vacuum.device_info["identifiers"] == ROBOT
+    assert device_info_as_dict(vacuum.device_info)["identifiers"] == ROBOT
+
+
+def test_helpers_use_newer_api() -> None:
+    """Where Home Assistant has them, as_dict and the per-entry lookup are used."""
+
+    class NewDeviceInfo:
+        def as_dict(self) -> dict:
+            return {"identifiers": ROBOT, "name": "Willy"}
+
+    class NewRegistry:
+        def __init__(self) -> None:
+            self.lookups: list = []
+
+        def async_get_device_by_identifier(self, identifier, config_entry_id):
+            self.lookups.append((identifier, config_entry_id))
+            return "robot"
+
+        def async_get_device(self, **kwargs):
+            raise AssertionError("the deprecated lookup was used")
+
+    assert device_info_as_dict(NewDeviceInfo()) == {
+        "identifiers": ROBOT,
+        "name": "Willy",
+    }
+
+    registry = NewRegistry()
+    assert async_get_entry_device(registry, ROBOT, "entry") == "robot"
+    assert registry.lookups == [(next(iter(ROBOT)), "entry")]
+    assert async_get_entry_device(registry, None, "entry") is None
