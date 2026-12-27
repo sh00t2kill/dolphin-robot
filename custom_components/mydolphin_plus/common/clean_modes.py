@@ -26,6 +26,8 @@ CLEAN_MODE_FEATURES = {
     "291": CleanModes.REGULAR,
     "22": CleanModes.FAST_MODE,
     "23": CleanModes.FLOOR_ONLY,
+    "24": CleanModes.WATER_LINE,
+    "25": CleanModes.ULTRA_CLEAN,
     "211": CleanModes.FULL_COVERAGE,
     "292": None,  # Tic tac
 }

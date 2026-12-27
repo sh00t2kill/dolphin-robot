@@ -125,6 +125,7 @@ from ..common.consts import (
     UPDATE_WS_INTERVAL,
     WS_TEMPERATURE_LAST_UPDATE,
 )
+from ..common.device_registry_helpers import async_get_entry_device, device_info_as_dict
 from ..common.joystick_direction import JoystickDirection
 from ..models.system_details import SystemDetails
 from .aws_client import AWSClient
@@ -356,23 +357,25 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
 
         device_registry.async_get_or_create(
             config_entry_id=self.config_manager.entry.entry_id,
-            **self.get_power_supply_device(),
+            **device_info_as_dict(self.get_power_supply_device()),
         )
 
     def _update_device_registry(self):
         """Copy the product and versions onto the devices once they load."""
         device_registry = dr.async_get(self.hass)
+        config_entry_id = self.config_manager.entry.entry_id
 
         for device_info in (self.get_power_supply_device(), self.get_device()):
-            device = device_registry.async_get_device(
-                identifiers=device_info["identifiers"]
+            info = device_info_as_dict(device_info)
+            device = async_get_entry_device(
+                device_registry, info.get("identifiers"), config_entry_id
             )
 
             if device is None:
                 continue
 
             changes = {
-                key: device_info.get(key)
+                key: info[key]
                 for key in (
                     "model",
                     "model_id",
@@ -380,8 +383,7 @@ class MyDolphinPlusCoordinator(DataUpdateCoordinator):
                     "sw_version",
                     "serial_number",
                 )
-                if device_info.get(key) is not None
-                and getattr(device, key) != device_info.get(key)
+                if info.get(key) is not None and getattr(device, key) != info[key]
             }
 
             if changes:

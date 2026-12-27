@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .common.consts import DOMAIN, TO_REDACT
+from .common.device_registry_helpers import async_get_entry_device, device_info_as_dict
 from .managers.coordinator import MyDolphinPlusCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,7 +35,7 @@ def _async_get_diagnostics(
     """Return diagnostics for a config entry."""
     _LOGGER.debug("Getting diagnostic information")
 
-    device_data = coordinator.get_device()
+    device_data = device_info_as_dict(coordinator.get_device())
     identifiers = device_data.get("identifiers")
     debug_data = coordinator.get_device_debug_data()
 
@@ -45,23 +46,29 @@ def _async_get_diagnostics(
 
     _LOGGER.debug("Getting diagnostic information for all devices")
 
-    power_supply_identifiers = coordinator.get_power_supply_device().get("identifiers")
+    power_supply_identifiers = device_info_as_dict(
+        coordinator.get_power_supply_device()
+    ).get("identifiers")
 
     data.update(
-        device=_async_device_as_dict(hass, identifiers),
-        power_supply_device=_async_device_as_dict(hass, power_supply_identifiers),
+        device=_async_device_as_dict(hass, identifiers, entry.entry_id),
+        power_supply_device=_async_device_as_dict(
+            hass, power_supply_identifiers, entry.entry_id
+        ),
     )
 
     return data
 
 
 @callback
-def _async_device_as_dict(hass: HomeAssistant, identifiers) -> dict[str, Any]:
+def _async_device_as_dict(
+    hass: HomeAssistant, identifiers, config_entry_id: str
+) -> dict[str, Any]:
     """Represent a Shinobi monitor as a dictionary."""
     device_registry = dr.async_get(hass)
     entity_registry = er.async_get(hass)
 
-    ha_device = device_registry.async_get_device(identifiers=identifiers)
+    ha_device = async_get_entry_device(device_registry, identifiers, config_entry_id)
     data = {}
 
     if ha_device:
